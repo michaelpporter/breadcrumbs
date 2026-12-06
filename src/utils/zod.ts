@@ -43,7 +43,7 @@ function dynamic_enum_array_schema(
 	received: unknown,
 ) {
 	return z.array(dynamic_enum_schema(options), {
-		message: not_array_msg(field, options, received),
+		error: not_array_msg(field, options, received),
 	});
 }
 
