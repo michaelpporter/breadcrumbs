@@ -44,13 +44,13 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 			.object({
 				title: z
 					.string({
-						message: zod.error.not_string("title", input.title),
+						error: zod.error.not_string("title", input.title),
 					})
 					.optional(),
 
 				"start-note": z
 					.string({
-						message: zod.error.not_string(
+						error: zod.error.not_string(
 							"start-note",
 							input["start-note"],
 						),
@@ -59,14 +59,14 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				from: z
 					.string({
-						message: zod.error.not_string("from", input.from),
+						error: zod.error.not_string("from", input.from),
 					})
 					.optional(),
 
 				// Deprecated alias for `from`; coalesced into `from` below.
 				"dataview-from": z
 					.string({
-						message: zod.error.not_string(
+						error: zod.error.not_string(
 							"dataview-from",
 							input["dataview-from"],
 						),
@@ -75,7 +75,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				flat: z
 					.boolean({
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"flat",
 							BOOLEANS,
 							input.flat,
@@ -85,7 +85,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				collapse: z
 					.boolean({
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"collapse",
 							BOOLEANS,
 							input.collapse,
@@ -95,7 +95,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				"merge-fields": z
 					.boolean({
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"merge-fields",
 							BOOLEANS,
 							input["merge-fields"],
@@ -105,7 +105,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				type: z
 					.enum(["tree", "mermaid", "markmap"], {
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"type",
 							["tree", "mermaid", "markmap"],
 							input.type,
@@ -115,7 +115,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				"mermaid-renderer": z
 					.enum(Mermaid.RENDERERS, {
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"mermaid-renderer",
 							Mermaid.RENDERERS,
 							input["mermaid-renderer"],
@@ -124,7 +124,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					.optional(),
 				"mermaid-direction": z
 					.enum(Mermaid.DIRECTIONS, {
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"mermaid-direction",
 							Mermaid.DIRECTIONS,
 							input["mermaid-direction"],
@@ -133,7 +133,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					.optional(),
 				"mermaid-curve": z
 					.enum(Mermaid.CURVE_STYLES, {
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"mermaid-curve",
 							Mermaid.CURVE_STYLES,
 							input["mermaid-curve"],
@@ -142,7 +142,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					.optional(),
 				"mermaid-arrow": z
 					.boolean({
-						message: zod.error.invalid_enum(
+						error: zod.error.invalid_enum(
 							"mermaid-arrow",
 							BOOLEANS,
 							input["mermaid-arrow"],
@@ -152,7 +152,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 
 				"show-attributes": z
 					.array(z.enum(EDGE_ATTRIBUTES), {
-						message: zod.error.not_array(
+						error: zod.error.not_array(
 							"show-attributes",
 							EDGE_ATTRIBUTES,
 							input["show-attributes"],
@@ -176,7 +176,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					.array(
 						z
 							.number({
-								message: `Expected a number, but got: \`${input.depth}\` (${typeof input.depth}). _Try using a number (integer)._
+								error: `Expected a number, but got: \`${input.depth}\` (${typeof input.depth}). _Try using a number (integer)._
 **Example**: \`depth: [0]\`, or \`depth: [0, 3]\``,
 							})
 							// NOTE: Doesn't do what I expect. A codeblock with no depth field gets blocked on this check...
@@ -190,7 +190,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 **Example**: \`depth: [0]\`, or possibly: \`depth: [${typeof input.depth === "number" ? -1 * input.depth : input.depth}\`]`,
 							),
 						{
-							message: `Expected a YAML list (array) of one or two numbers, but got: \`${input.depth}\` (${typeof input.depth}).  _Try wrapping it in square brackets._
+							error: `Expected a YAML list (array) of one or two numbers, but got: \`${input.depth}\` (${typeof input.depth}).  _Try wrapping it in square brackets._
 **Example**: \`depth: [0]\`, or \`depth: [0, 3]\`, or possibly: \`depth: [${input.depth}]\``,
 						},
 					)
@@ -212,7 +212,7 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 						else return v;
 					})
 					.refine((v) => v[0] <= v[1], {
-						message: `Minimum depth cannot be greater than maximum depth. _Try swapping the numbers._
+						error: `Minimum depth cannot be greater than maximum depth. _Try swapping the numbers._
 **Example**: \`depth: [0, 3]\`, or possibly: \`depth: [${(input.depth as number[] | null)?.[1] ?? 0}, ${(input.depth as number[] | null)?.[0] ?? 3}]\``,
 					})
 					.default([0, 5]),
