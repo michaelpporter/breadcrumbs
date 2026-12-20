@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 4.X
 
+### [4.23.1-beta.1](https://github.com/michaelpporter/breadcrumbs/compare/4.23.0...4.23.1-beta.1) (2026-12-20)
+
+### Fixed
+
+* **Matrix and Tree sidebar tabs show their own icons after Obsidian starts.** They used to show a "Plugin no longer active" placeholder icon until you clicked the tab, because the views were registered after Obsidian had already restored the saved layout. They're now registered as soon as the plugin loads. Thanks to WojciechKo. (#820)
+* **Phone settings work with Obsidian 1.16's native interface.** On phones, Obsidian 1.16 now draws settings pages in their own document. In the Implied relations settings, "Bulk Add" failed with "Could not find textarea", and jumping to a new rule, edge field or group silently did nothing. Both now work. (#825)
+* **The right-click menu on Breadcrumbs links now targets the linked note.** It used to treat the link's visible label as the link target, so the menu could act on the wrong note when the label differed from the path. This matters more since Obsidian 1.16.1 added "Copy link" to that menu. (#825)
+
+### Chores
+
+* Dependency updates: the JS dependency group (12 packages, including the `obsidian` 1.16.0 typings, `svelte` 5.61 and `eslint-plugin-import-x` 4.20, with a `minimatch` lockfile fix so ESLint loads) and the WASM cargo group. (#823, #824)
+* Cleared dependency advisories flagged by the community directory scan in `vite`, `cross-spawn` and `semver`. These are test and lint tools only; none of them ship in the plugin. (#826)
+
 ### [4.23.0](https://github.com/michaelpporter/breadcrumbs/compare/4.22.3...4.23.0) (2026-11-20)
 
 ### Added
