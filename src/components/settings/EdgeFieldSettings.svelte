@@ -27,6 +27,10 @@
 
 	const settings = $derived(reactive_settings.current);
 
+	// Settings pages can render in their own document (phones, Obsidian 1.16+),
+	// so look elements up via this root's `.doc`, not the global `document`.
+	let root_el: HTMLElement | undefined = $state();
+
 	let filters = $state({
 		fields: "",
 		groups: "",
@@ -46,7 +50,7 @@
 			make_id: (label: string) => `BC-edge-field-${label}`,
 
 			scroll_to: (label: string) => {
-				const el = document.getElementById(
+				const el = root_el?.doc.getElementById(
 					actions.fields.make_id(label),
 				);
 
@@ -140,7 +144,7 @@
 			make_id: (label: string) => `BC-edge-group-${label}`,
 
 			scroll_to: (label: string) => {
-				const el = document.getElementById(
+				const el = root_el?.doc.getElementById(
 					actions.groups.make_id(label),
 				);
 
@@ -282,7 +286,7 @@
 	};
 </script>
 
-<div class="bc:flex bc:flex-col">
+<div class="bc:flex bc:flex-col" bind:this={root_el}>
 	<div class="bc:my-2 bc:flex bc:items-center bc:gap-2">
 		<button class="bc:flex bc:items-center bc:gap-1" onclick={actions.save}>
 			<SaveIcon size={ICON_SIZE} />

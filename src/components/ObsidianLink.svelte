@@ -47,7 +47,13 @@
 		const menu = new Menu();
 
 		// SOURCE: https://discord.com/channels/686053708261228577/840286264964022302/1225828755252052068
-		plugin.app.workspace.handleLinkContextMenu(menu, display, path);
+		// Signature is (menu, linktext, sourcePath): the target is `path`, not
+		// the label. The active note as source keeps "Copy link" (1.16.1+) correct.
+		plugin.app.workspace.handleLinkContextMenu(
+			menu,
+			path,
+			active_file?.path ?? "",
+		);
 
 		menu.showAtMouseEvent(e);
 	}}

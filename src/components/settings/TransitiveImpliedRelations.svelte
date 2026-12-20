@@ -40,6 +40,12 @@
 		BreadcrumbsSettings["implied_relations"]["transitive"][number];
 
 	const settings = $derived(reactive_settings.current);
+
+	// Settings pages can render in their own document (phones, Obsidian 1.16+),
+	// so look elements up via this root's `.doc`, not the global `document`.
+	let root_el: HTMLElement | undefined = $state();
+	let bulk_str = $state("");
+
 	const transitives = $derived<TransitiveRule[]>(
 		settings.implied_relations.transitive,
 	);
@@ -76,7 +82,7 @@
 		make_id: (rule_i: number) => `BC-transitive-rule-${rule_i}`,
 
 		scroll_to: (rule_i: number) =>
-			document
+			root_el?.doc
 				.getElementById(actions.make_id(rule_i))
 				?.scrollIntoView({ behavior: "smooth" }),
 
@@ -97,12 +103,7 @@
 		},
 
 		add_bulk: () => {
-			const textarea = document.getElementById(
-				"BC-transitive-bulk-str",
-			) as HTMLTextAreaElement | null;
-			if (!textarea) return new Notice("Could not find textarea.");
-
-			const value = textarea.value.trim();
+			const value = bulk_str.trim();
 			if (!value) return new Notice("No rules to parse.");
 
 			const lines = split_and_trim(value, "\n").filter(Boolean);
@@ -244,7 +245,10 @@
 	};
 </script>
 
-<div class="BC-custom-transitive-implied-relations">
+<div
+	class="BC-custom-transitive-implied-relations"
+	bind:this={root_el}
+>
 	<p>
 		Transitive implied relations represent <em>chains</em> of your
 		Breadcrumbs fields that collapse into a single field. For example, if
@@ -477,7 +481,7 @@
 				</p>
 
 				<textarea
-					id="BC-transitive-bulk-str"
+					bind:value={bulk_str}
 					class="bc:h-32 bc:w-60"
 					placeholder="[up] <- down"
 				></textarea>
