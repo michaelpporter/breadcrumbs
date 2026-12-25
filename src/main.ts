@@ -33,6 +33,7 @@ import { commit_setting } from "./settings/commit";
 import { migrate_old_settings } from "./settings/migration";
 import { reactive_settings } from "./stores/reactive_settings.svelte";
 import { EdgeFieldSuggestor } from "./suggestor/edge_fields";
+import { CoalescedRunner } from "./utils/coalesced_runner";
 import { deep_merge_objects } from "./utils/objects";
 import { Timer } from "./utils/timer";
 import { cleanup_page_views, redraw_page_views } from "./views/page";
@@ -72,6 +73,8 @@ export default class BreadcrumbsPlugin extends Plugin {
 	);
 
 	private _pending_rebuild = false;
+
+	private _rebuild_runner = new CoalescedRunner(() => this._rebuild_graph());
 
 	private _redraw_page_views_debouncer: Debouncer<[], void> = debounce(
 		() => {
@@ -253,6 +256,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("create", (file) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
 						const batch = new BatchGraphUpdate();
 						new AddNoteGraphUpdate(
 							new GCNodeData(file.path, [], true, false, false),
@@ -265,6 +269,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("rename", (file, old_path) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
 						const batch = new BatchGraphUpdate();
 						new RenameNoteGraphUpdate(
 							old_path,
@@ -278,6 +283,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("delete", (file) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
 						const batch = new BatchGraphUpdate();
 						new RemoveNoteGraphUpdate(file.path).add_to_batch(
 							batch,
@@ -388,8 +394,15 @@ export default class BreadcrumbsPlugin extends Plugin {
 	/**
 	 * Rebuilds the graph.
 	 * When done, Rust will emit a `graph-update` event.
+	 *
+	 * Only one rebuild runs at a time. A call made during a rebuild triggers
+	 * one more afterwards, and resolves when that one is done.
 	 */
-	async rebuildGraph() {
+	rebuildGraph() {
+		return this._rebuild_runner.request();
+	}
+
+	private async _rebuild_graph() {
 		const timer = new Timer();
 
 		const notice = this.settings.commands.rebuild_graph.notify
