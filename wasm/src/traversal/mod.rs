@@ -21,6 +21,8 @@ use crate::{
 pub mod options;
 pub mod path;
 
+/// The most nodes a recursive traversal collects below its first level, however
+/// high the caller sets `max_traversal_count`. Past it, the result is cut short.
 const TRAVERSAL_COUNT_LIMIT: u32 = 10_000;
 
 pub type NodeVec<T> = Vec<(NGNodeIndex, T)>;
@@ -151,7 +153,7 @@ impl NoteGraph {
         ancestors: &mut HashSet<NGNodeIndex>,
     ) -> Result<TraversalData> {
         let mut new_children = Vec::new();
-        let stop_traversal = depth >= max_depth || *traversal_count >= max_traversal_count;
+        let mut stop_traversal = depth >= max_depth || *traversal_count >= max_traversal_count;
 
         if !stop_traversal {
             for outgoing_edge in self.graph.edges(node) {
@@ -173,6 +175,11 @@ impl NoteGraph {
                         continue;
                     }
 
+                    if *traversal_count >= TRAVERSAL_COUNT_LIMIT {
+                        stop_traversal = true;
+                        break;
+                    }
+
                     let edge_struct = EdgeStruct::new(
                         edge.target_index,
                         target,
@@ -182,12 +189,6 @@ impl NoteGraph {
                     );
 
                     *traversal_count += 1;
-
-                    if *traversal_count > TRAVERSAL_COUNT_LIMIT {
-                        return Err(NoteGraphError::new(
-                            "Traversal exceeded limit of 10,000 nodes. Try decreasing the max depth.",
-                        ));
-                    }
 
                     // Push target onto the shared path set, recurse, then pop
                     // (backtrack). Avoids cloning a growing HashSet per child.

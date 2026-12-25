@@ -16,6 +16,9 @@ import type {
 	NodeStringifyOptions,
 } from "wasm/pkg/breadcrumbs_graph_wasm";
 
+/** The engine never visits more than this (`TRAVERSAL_COUNT_LIMIT` in Rust). */
+export const LIST_INDEX_MAX_COUNT = 10_000;
+
 export interface ListIndexOptions {
 	// TODO: merge_fields: boolean;
 	indent: string;
@@ -142,24 +145,34 @@ export function build_list_index(
 	plugin_settings: BreadcrumbsSettings | undefined,
 	options: ListIndexOptions,
 	app?: App,
+	/** Called when the item limit was reached, so the list may be incomplete. */
+	on_limit?: () => void,
 ): string {
+	const max_count = Math.min(
+		options.max_count ?? LIST_INDEX_MAX_COUNT,
+		LIST_INDEX_MAX_COUNT,
+	);
+
 	return with_traversal(
 		graph,
 		{
 			entry: [start_node],
 			fields: options.fields,
 			depth: options.max_depth ?? 100,
-			maxCount: options.max_count ?? 1000,
+			maxCount: max_count,
 			separateEdges: false,
 			sort: options.edge_sort_id,
 		},
-		(traversal_result) =>
-			edge_tree_to_list_index(
+		(traversal_result) => {
+			if (traversal_result.node_count >= max_count) on_limit?.();
+
+			return edge_tree_to_list_index(
 				graph,
 				traversal_result,
 				plugin_settings,
 				options,
 				app,
-			),
+			);
+		},
 	);
 }
