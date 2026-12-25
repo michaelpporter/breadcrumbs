@@ -18,19 +18,21 @@
 	}: Props = $props();
 
 	let copied = $state(false);
+	let reset_timer: number | undefined;
+
+	const copy = async () => {
+		await copy_to_clipboard(
+			typeof text === "string" ? text : text(),
+			options,
+		);
+
+		copied = true;
+		window.clearTimeout(reset_timer);
+		reset_timer = window.setTimeout(() => (copied = false), 2_500);
+	};
 </script>
 
-<button
-	class={cls}
-	aria-label={copied ? "Copied!" : aria_label}
-	onclick={() => {
-		copied = true;
-
-		copy_to_clipboard(typeof text === "string" ? text : text(), options);
-
-		setTimeout(() => (copied = false), 2_500);
-	}}
->
+<button class={cls} aria-label={copied ? "Copied!" : aria_label} onclick={copy}>
 	{#if copied}
 		<CheckIcon size={ICON_SIZE} />
 	{:else}
