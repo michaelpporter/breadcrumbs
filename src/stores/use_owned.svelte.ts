@@ -20,14 +20,28 @@ export function useOwned<T extends { free: () => void }>(
 export function useOwned<T extends { free: () => void }>(
 	create: () => T | undefined,
 ): { readonly current: T | undefined } {
-	const value = $derived.by(create);
+	// Every value not freed yet. Usually one, but a value can be replaced before
+	// the effect below ever sees it.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Bookkeeping only. Reading it must not make the derived or effects re-run.
+	const unfreed = new Set<T>();
+	const free_all_except = (keep: T | undefined) => {
+		for (const value of unfreed) {
+			if (value === keep) continue;
+			unfreed.delete(value);
+			value.free();
+		}
+	};
 
-	$effect(() => {
-		const owned = value;
-		// Cleanup runs before the next re-derive (freeing the old handle) and
-		// on unmount (freeing the last) — same ordering as the hand-written effect.
-		return () => owned?.free();
+	const value = $derived.by(() => {
+		const created = create();
+		if (created) unfreed.add(created);
+		return created;
 	});
+
+	// Free the superseded values once the current one is in use.
+	$effect(() => free_all_except(value));
+	// Free the last one on unmount.
+	$effect(() => () => free_all_except(undefined));
 
 	return {
 		get current() {
