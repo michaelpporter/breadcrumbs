@@ -32,10 +32,11 @@ function collect_period_notes(
 	all_files: AllFiles,
 ): PeriodNote[] {
 	const notes: PeriodNote[] = [];
+	const parser = DateTime.buildFormatParser(cfg.date_format);
 
 	all_files.obsidian?.forEach(({ file }) => {
 		if (cfg.folder && file.parent?.path !== cfg.folder) return;
-		const date = DateTime.fromFormat(file.basename, cfg.date_format);
+		const date = DateTime.fromFormatParser(file.basename, parser);
 		if (!date.isValid) return;
 		notes.push({
 			date,
@@ -120,8 +121,9 @@ function add_period_edges(
 	// Daily note → period note up edges
 	if (cfg.enabled) {
 		const daily_notes: PeriodNote[] = [];
+		const parser = DateTime.buildFormatParser(cfg.date_format);
 		all_files.obsidian?.forEach(({ file }) => {
-			const date = DateTime.fromFormat(file.basename, cfg.date_format);
+			const date = DateTime.fromFormatParser(file.basename, parser);
 			if (!date.isValid) return;
 			daily_notes.push({
 				date,
@@ -239,11 +241,11 @@ export const _add_explicit_edges_date_note: ExplicitEdgeBuilder = (
 		date: DateTime<boolean>;
 	}[] = [];
 
+	// Built once: `fromFormat` would rebuild it for every file.
+	const parser = DateTime.buildFormatParser(date_note_settings.date_format);
+
 	all_files.obsidian?.forEach(({ file }) => {
-		const date = DateTime.fromFormat(
-			file.basename,
-			date_note_settings.date_format,
-		);
+		const date = DateTime.fromFormatParser(file.basename, parser);
 		if (!date.isValid) return;
 
 		date_notes.push({
