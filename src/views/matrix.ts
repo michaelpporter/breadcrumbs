@@ -27,9 +27,13 @@ export class MatrixView extends ItemView {
 
 	onload(): void {
 		const redraw = debounce(() => {
-			// Locked views already reflect the locked note reactively --
-			// skip the destructive remount so expand/collapse state survives.
-			if (this.plugin.settings.views.side.matrix.lock_view) return;
+			// Refresh locked views in place: a remount would lose their
+			// expand/collapse state (#768).
+			if (this.plugin.settings.views.side.matrix.lock_view) {
+				// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- `refresh` is exported by the component, but the mount return type does not express it.
+				this.component?.refresh();
+				return;
+			}
 			void this.onOpen();
 		}, 100);
 		this.registerEvent(
