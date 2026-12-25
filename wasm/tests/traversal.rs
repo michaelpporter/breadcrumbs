@@ -138,6 +138,27 @@ fn test_traversal_max_depth_0() {
     assert!(result.data[0].has_cut_of_children);
 }
 
+// ---- count limit ----
+
+#[wasm_bindgen_test]
+fn test_traversal_past_hard_limit_is_cut_not_error() {
+    // A -> B -> 10,500 children
+    let mut nodes = vec![node("A"), node("B")];
+    let mut edges = vec![edge("A", "B", "down")];
+    for i in 0..10_500 {
+        let child = format!("child-{i}");
+        nodes.push(node(&child));
+        edges.push(edge("B", &child, "down"));
+    }
+    let mut g = NoteGraph::new();
+    g.build_graph(nodes, edges, vec![]).unwrap();
+
+    let result = g.rec_traverse(opts("A", 10, None, false)).unwrap();
+
+    assert_eq!(result.node_count, 10_000);
+    assert!(result.data[0].has_cut_of_children);
+}
+
 // ---- entry node errors ----
 
 #[wasm_bindgen_test]
