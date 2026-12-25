@@ -56,6 +56,11 @@
 
 	/** Reload graph data in place, keeping open rows, search and depth. */
 	export function refresh() {
+		// The lock can change outside this view: in settings, or by a rename.
+		const { lock_view, lock_path } = plugin.settings.views.side.matrix;
+		settings.lock_view = lock_view;
+		settings.lock_path = lock_path;
+
 		restore_open = root_el && read_open_rows(root_el);
 		flushSync(() => graph_version++);
 		restore_open = undefined;
@@ -105,7 +110,7 @@
 	let search_query = $state("");
 
 	let matcher = $derived.by(() => {
-		const query = search_query.trim();
+		const query = search_open ? search_query.trim() : "";
 		return query ? prepareFuzzySearch(query) : null;
 	});
 

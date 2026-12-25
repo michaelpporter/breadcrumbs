@@ -26,7 +26,8 @@
 	 * which churned `data.json` on every navigation (#744).
 	 */
 	const toggle_lock = () => {
-		if (!lock_view && active_path) {
+		if (!lock_view) {
+			if (!active_path) return; // Nothing to lock to
 			lock_path = active_path;
 		}
 
