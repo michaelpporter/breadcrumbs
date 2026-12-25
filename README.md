@@ -22,6 +22,16 @@ You're not limited to one convention — Breadcrumbs reads structure from whatev
 
 On top of the relationships you declare, Breadcrumbs derives **implied relations** automatically — e.g. if A is `up` from B, then B is `down` from A — and lets you define your own transitive rules.
 
+## Limits
+
+Breadcrumbs limits how much of the graph it follows, so large vaults stay fast:
+
+- **Create list index** copies up to 10,000 items, and tells you if it reached that limit.
+- The **Tree**, the **Trail**, tree and Markmap codeblocks, and **Export to Canvas** stop opening new branches after about 100 items.
+- The Trail goes up to 5 levels. Codeblocks also have a default depth, which you can change with `depth`.
+
+See [Traversal limits](https://breadcrumbs-docs.michaelpporter.com/concepts/#traversal-limits) for the full list.
+
 ## Obsidian 1.13
 
 As of 4.15.0, Breadcrumbs requires Obsidian 1.13 or later (`minAppVersion` 1.13.0). The settings tab uses the new declarative settings API, so every section appears in global settings search and supports page-based navigation. The legacy imperative `display()` fallback has been removed.

@@ -262,4 +262,20 @@ describe("dendron_note builder", () => {
 		);
 		t.expect(down_from_hub.some((e) => e.target === "a.b.md")).toBe(true);
 	});
+
+	// Regression: finding hub children compared every pair of notes in a folder.
+	// That took 2.5s for 4,000 notes, and would time out here.
+	test("scales to a large flat folder", async (t) => {
+		const files = Array.from({ length: 10_000 }, (_, i) =>
+			mock_file(`notes/note-${i}.md`),
+		);
+		files.push(mock_file("notes/hub.md"), mock_file("notes/hub.child.md"));
+
+		const { edges } = await _add_explicit_edges_dendron_note(
+			plugin({ known_paths: ["notes/hub.md", "notes/hub.child.md"] }),
+			make_all_files(files),
+		);
+
+		t.expect(edges.length).toBe(2); // child → hub, and hub → child
+	});
 });

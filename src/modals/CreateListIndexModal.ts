@@ -1,7 +1,10 @@
 import type { App, TFile } from "obsidian";
 import { Modal, Notice, Setting } from "obsidian";
 import type { ListIndexOptions } from "src/commands/list_index";
-import { build_list_index } from "src/commands/list_index";
+import {
+	build_list_index,
+	LIST_INDEX_MAX_COUNT,
+} from "src/commands/list_index";
 import EdgeSortIdSettingItem from "src/components/settings/EdgeSortIdSettingItem.svelte";
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
 import ShowAttributesSettingItem from "src/components/settings/ShowAttributesSettingItem.svelte";
@@ -112,6 +115,7 @@ export class CreateListIndexModal extends Modal {
 				.setButtonText("Build & copy to clipboard")
 				.setCta()
 				.onClick(async () => {
+					let hit_limit = false;
 					const list_index = build_list_index(
 						plugin.graph,
 						this.active_file!.path,
@@ -127,12 +131,18 @@ export class CreateListIndexModal extends Modal {
 							),
 						},
 						plugin.app,
+						() => (hit_limit = true),
 					);
 
 					if (list_index) {
 						await navigator.clipboard.writeText(list_index);
 
-						new Notice("List index copied to clipboard");
+						new Notice(
+							hit_limit
+								? `List index copied to clipboard, but it may be incomplete: it reached the limit of ${LIST_INDEX_MAX_COUNT.toLocaleString()} items. Try building it from a note lower down.`
+								: "List index copied to clipboard",
+							hit_limit ? 10_000 : undefined,
+						);
 					} else {
 						new Notice("No list items to copy");
 					}
