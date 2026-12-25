@@ -16,6 +16,9 @@ pub(super) trait UpdateableGraph {
     /// Throws an error if the node already exists and is resolved.
     fn upd_add_node(&mut self, data: GCNodeData) -> utils::Result<()>;
     fn upd_remove_node(&mut self, name: &str) -> utils::Result<()>;
+    /// Renames a node. An unresolved node that already has the new name (other
+    /// notes link to it) is replaced, and its edges move to the renamed node.
+    /// Throws an error if a resolved node already has the new name.
     fn upd_rename_node(&mut self, old_name: &str, new_name: &str) -> utils::Result<()>;
     fn upd_add_edge(&mut self, data: GCEdgeData) -> utils::Result<()>;
     fn upd_remove_edge(&mut self, from: &str, to: &str, edge_type: &str) -> utils::Result<()>;
@@ -88,6 +91,19 @@ impl UpdateableGraph for NoteGraph {
                 "failed to rename node, old node not found",
             ))?;
 
+        if let Some(existing) = self.int_get_node_index(new_name)
+            && existing != node_index
+        {
+            if self.int_get_node_weight(existing)?.resolved {
+                return Err(NoteGraphError::new(
+                    "failed to rename node, a resolved node with the new name already exists",
+                ));
+            }
+
+            self.move_edges(existing, node_index);
+            self.graph.remove_node(existing);
+        }
+
         self.graph.node_weight_mut(node_index).unwrap().path = new_name.to_owned();
         self.node_hash.remove(old_name);
         self.node_hash.insert(new_name.to_owned(), node_index);
@@ -132,6 +148,34 @@ impl UpdateableGraph for NoteGraph {
 
 /// Helper methods for the impl above.
 impl NoteGraph {
+    /// Moves all edges of one node to another, skipping any the other node
+    /// already has.
+    fn move_edges(&mut self, from: NGNodeIndex, to: NGNodeIndex) {
+        let mut edges: Vec<NGEdgeIndex> = self
+            .int_iter_incoming_edges(from)
+            .chain(self.int_iter_outgoing_edges(from))
+            .map(|edge| edge.id())
+            .collect();
+        // petgraph iterates newest-first, so reverse to keep the insertion order.
+        edges.reverse();
+
+        for edge in edges {
+            let Some((source, target)) = self.graph.edge_endpoints(edge) else {
+                continue; // A self-loop is listed twice, and already moved.
+            };
+            let Some(data) = self.graph.remove_edge(edge) else {
+                continue;
+            };
+
+            let source = if source == from { to } else { source };
+            let target = if target == from { to } else { target };
+
+            if !self.int_has_edge(source, target, &data.edge_type) {
+                self.graph.add_edge(source, target, data);
+            }
+        }
+    }
+
     /// Gets the node index for a specific node.
     /// If the node does not exist, a new unresolved node will be created and
     /// the index of the new node returned.
