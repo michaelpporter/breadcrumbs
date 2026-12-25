@@ -294,7 +294,7 @@
 		</button>
 
 		{#if settings.is_dirty}
-			<span class="text-warning">Unsaved changes</span>
+			<span class="text-warning">Changes not applied to the graph yet</span>
 		{/if}
 	</div>
 
