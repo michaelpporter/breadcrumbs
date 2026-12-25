@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 4.X
 
+### [4.24.0](https://github.com/michaelpporter/breadcrumbs/compare/4.23.0...4.24.0) (2026-12-25)
+
+### Changed
+
+* **Create list index now lists up to 10,000 items.** It used to stop at about 1,000 without saying so. If a list reaches the new limit, the notice says it may be incomplete. In the API, `max_count` now defaults to 10,000, which is also its maximum. The README lists the limits of each feature. Refs #829
+
+### Performance
+
+* **Much faster rebuilds for vaults that use Dendron notes with a large folder.** In a test vault with 4,000 notes in one folder, a rebuild went from about 2.7 seconds to 30 ms. Johnny Decimal and date notes also do less work per note. The default settings are about as fast as before.
+
+### Fixed
+
+* **Rebuilds no longer overlap.** Several rebuild requests at once now share one extra run, and notes created, renamed or deleted during a rebuild are no longer lost.
+* **Locked Tree and Matrix views now update** when the graph changes, and keep the rows you closed. The lock also follows a renamed note. Refs #768
+* **Renaming a note to a name that other notes already link to** now keeps those links attached.
+* Tree and Matrix icons in the sidebar no longer show "Plugin no longer active" after Obsidian starts.
+* Closing the Tree search now clears its filter.
+* Codeblocks recover once the cause of an error is fixed, and a Markmap is drawn again after its start note comes back.
+* The graph is now built after 30 seconds if Dataview is enabled but never becomes ready.
+* The notice about unapplied settings stays until you rebuild the graph, and pending settings are saved when the plugin unloads.
+* Obsidian 1.16: settings pages work in their own window on phones, and "Copy link" on a Breadcrumbs link copies the right link.
+* Smaller fixes: the empty page view container is removed when page views are off, the copy button only shows success if the copy worked, and the Tree view and codeblocks release memory they no longer need.
+
+### Chores
+
+* Dependency updates: the JS and WASM dependency groups, and security fixes for the development tools `vite`, `cross-spawn`, `semver` and `postcss-selector-parser`.
+
 ### [4.23.0](https://github.com/michaelpporter/breadcrumbs/compare/4.22.3...4.23.0) (2026-11-20)
 
 ### Added

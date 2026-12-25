@@ -1,6 +1,6 @@
 {
 	"name": "breadcrumbs",
-	"version": "4.23.0",
+	"version": "4.24.0",
 	"description": "Add typed-links to your Obsidian notes",
 	"main": "main.js",
 	"scripts": {
@@ -79,7 +79,7 @@
 		"devalue": "^5.9.1",
 		"markdown-it": "^14.3.3",
 		"moment": "^2.31.0",
-		"postcss-selector-parser": "^7.1.6",
+		"postcss-selector-parser": "^7.1.8",
 		"shell-quote": "^1.11.0",
 		"source-map-js": "^1.2.2",
 		"katex": "^0.18.2",
