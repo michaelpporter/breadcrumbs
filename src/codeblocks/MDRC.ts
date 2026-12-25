@@ -20,6 +20,8 @@ export class CodeblockMDRC extends MarkdownRenderChild {
 	source: string;
 	plugin: BreadcrumbsPlugin;
 	component: SvelteComponent | undefined;
+	/** Shown instead of `component` when the source has fatal errors. */
+	errors_component: ReturnType<typeof mount> | undefined;
 	file_path: string;
 	id: string;
 
@@ -45,10 +47,24 @@ export class CodeblockMDRC extends MarkdownRenderChild {
 			} catch (e) {
 				log.error("CodeblockMDRC.update error >", e);
 			}
+		} else {
+			// Fatal errors can be fixed elsewhere, e.g. by adding an edge field.
+			this.render();
 		}
 	}
 
 	onload(): void {
+		this.render();
+
+		this.registerEvent(
+			this.plugin.events.on(BCEvent.GRAPH_UPDATE, () => {
+				this.update();
+			}),
+		);
+	}
+
+	private render(): void {
+		this.unmount_errors();
 		this.containerEl.empty();
 
 		const { parsed, errors } = Codeblocks.parse_source(this.source, {
@@ -64,7 +80,7 @@ export class CodeblockMDRC extends MarkdownRenderChild {
 						.join("\n"),
 			);
 
-			mount(CodeblockErrors, {
+			this.errors_component = mount(CodeblockErrors, {
 				target: this.containerEl,
 				props: { errors, plugin: this.plugin },
 			});
@@ -116,15 +132,16 @@ export class CodeblockMDRC extends MarkdownRenderChild {
 		} else {
 			log.error("CodeblockMDRC unknown type", options.type);
 		}
+	}
 
-		this.registerEvent(
-			this.plugin.events.on(BCEvent.GRAPH_UPDATE, () => {
-				this.update();
-			}),
-		);
+	private unmount_errors(): void {
+		if (!this.errors_component) return;
+		void unmount(this.errors_component);
+		this.errors_component = undefined;
 	}
 
 	onunload(): void {
+		this.unmount_errors();
 		if (this.component) {
 			void unmount(this.component);
 		}
