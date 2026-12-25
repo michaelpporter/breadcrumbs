@@ -156,11 +156,25 @@ function add_dendron_hub_parent_down_edges(
 	}
 
 	for (const entries of by_dir.values()) {
+		// Group once: scanning `entries` per parent is quadratic in folder size.
+		const children_by_stem = new Map<string, string[]>();
+		for (const { path } of entries) {
+			const parts = Paths.basename(path).split(delimiter);
+			if (parts.length < 2) continue;
+			const parent_stem = parts.slice(0, -1).join(delimiter);
+			const list = children_by_stem.get(parent_stem) ?? [];
+			list.push(path);
+			children_by_stem.set(parent_stem, list);
+		}
+		if (!children_by_stem.size) continue;
+
 		for (const parent of entries) {
 			const stem_parts = Paths.basename(parent.path).split(delimiter);
 			if (stem_parts.length !== 1) continue;
 
-			const stem = stem_parts[0];
+			const children = children_by_stem.get(stem_parts[0]);
+			if (!children) continue;
+
 			const info = get_dendron_note_info(
 				plugin,
 				parent.metadata,
@@ -174,20 +188,12 @@ function add_dendron_hub_parent_down_edges(
 			);
 			if (!return_field) continue;
 
-			for (const child of entries) {
-				if (child.path === parent.path) continue;
-				const child_parts = Paths.basename(child.path).split(delimiter);
-				if (child_parts.length < 2) continue;
-				const child_parent_stem = child_parts
-					.slice(0, -1)
-					.join(delimiter);
-				if (child_parent_stem !== stem) continue;
-
+			for (const child_path of children) {
 				push_dendron_edge(
 					results,
 					edge_sig,
 					parent.path,
-					child.path,
+					child_path,
 					return_field,
 				);
 			}

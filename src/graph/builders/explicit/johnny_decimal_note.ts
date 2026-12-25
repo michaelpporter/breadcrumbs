@@ -63,7 +63,7 @@ const handle_johnny_decimal_note = (
 	plugin: BreadcrumbsPlugin,
 	results: EdgeBuilderResults,
 	source_note: JohnnyDecimalNote,
-	notes: JohnnyDecimalNote[],
+	notes_by_decimals: Map<string, JohnnyDecimalNote>,
 ) => {
 	const johnny_decimal_note_info = get_johnny_decimal_note_info(
 		plugin,
@@ -87,7 +87,7 @@ const handle_johnny_decimal_note = (
 	);
 	if (!target_decimals) return;
 
-	const target_note = notes.find((n) => n.decimals === target_decimals);
+	const target_note = notes_by_decimals.get(target_decimals);
 	// I thought a while about building the unresolved path in this case.
 	// But I don't know what the _rest_ of the basename would be. It's not just the decimals
 	if (!target_note) return;
@@ -179,8 +179,16 @@ export const _add_explicit_edges_johnny_decimal_note: ExplicitEdgeBuilder = (
 		});
 	});
 
+	// First note wins when several share the same decimals
+	const notes_by_decimals = new Map<string, JohnnyDecimalNote>();
+	for (const note of johnny_decimal_notes) {
+		if (!notes_by_decimals.has(note.decimals)) {
+			notes_by_decimals.set(note.decimals, note);
+		}
+	}
+
 	johnny_decimal_notes.forEach((note) => {
-		handle_johnny_decimal_note(plugin, results, note, johnny_decimal_notes);
+		handle_johnny_decimal_note(plugin, results, note, notes_by_decimals);
 	});
 
 	const sibling_field =
