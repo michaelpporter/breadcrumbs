@@ -19,6 +19,8 @@
 	import { to_node_stringify_options } from "src/graph/utils";
 	import { useViewSettings } from "src/stores/use_view_settings.svelte";
 	import { useOwned } from "src/stores/use_owned.svelte";
+	import { read_open_rows, type OpenRows } from "src/utils/open_rows";
+	import { flushSync } from "svelte";
 
 	interface Props {
 		plugin: BreadcrumbsPlugin;
@@ -47,19 +49,38 @@
 
 	let active_file = $derived($active_file_store);
 
+	/** Bumped by `refresh`: the graph isn't reactive, so data reads this too. */
+	let graph_version = $state(0);
+	let root_el: HTMLElement | undefined = $state();
+	let restore_open: OpenRows | undefined = $state.raw();
+
+	/** Reload graph data in place, keeping open rows, search and depth. */
+	export function refresh() {
+		// The lock can change outside this view: in settings, or by a rename.
+		const { lock_view, lock_path } = plugin.settings.views.side.matrix;
+		settings.lock_view = lock_view;
+		settings.lock_path = lock_path;
+
+		restore_open = root_el && read_open_rows(root_el);
+		flushSync(() => graph_version++);
+		restore_open = undefined;
+	}
+
 	// Resolve to a single effective path first, so that -- while locked --
 	// grouped_out_edges only depends on the (unchanging) lock_path instead of
 	// re-deriving from active_file on every note navigation. Otherwise the
 	// resulting object is rebuilt on every navigation even though the locked
 	// data hasn't changed, forcing the `{#key grouped_out_edges}` remount
 	// below to discard each field's expand/collapse state. See #768.
-	let effective_path = $derived(
-		settings.lock_view && plugin.graph.has_node(settings.lock_path!)
+	let effective_path = $derived.by(() => {
+		void graph_version;
+		return settings.lock_view && plugin.graph.has_node(settings.lock_path!)
 			? settings.lock_path!
-			: active_file?.path,
-	);
+			: active_file?.path;
+	});
 
 	let grouped_out_edges = $derived.by(() => {
+		void graph_version;
 		// The view can mount before the first graph build (views are registered
 		// in onload), so the graph may not contain this note yet.
 		if (effective_path && plugin.graph.has_node(effective_path)) {
@@ -89,7 +110,7 @@
 	let search_query = $state("");
 
 	let matcher = $derived.by(() => {
-		const query = search_query.trim();
+		const query = search_open ? search_query.trim() : "";
 		return query ? prepareFuzzySearch(query) : null;
 	});
 
@@ -120,7 +141,7 @@
 	});
 </script>
 
-<div class="markdown-rendered BC-matrix-view">
+<div class="markdown-rendered BC-matrix-view" bind:this={root_el}>
 	<div class="nav-header">
 		<div class="nav-buttons-container">
 			<RebuildGraphButton
@@ -212,6 +233,7 @@
 							{plugin}
 							show_attributes={settings.show_attributes}
 							open={!settings.collapse}
+							{restore_open}
 						/>
 					{/if}
 				{/each}

@@ -59,7 +59,9 @@
 			source_path,
 		);
 		if (validation_error) {
+			const old_data = data;
 			data = undefined;
+			old_data?.free();
 			error = validation_error;
 			return;
 		}

@@ -33,15 +33,25 @@ export const can_reuse_page_view = (
 
 const mounted_page_views = new WeakMap<MarkdownView, PageViewMountState>();
 
+/** Unmount a note's page view and remove its container. */
+function remove_page_view(markdown_view: MarkdownView) {
+	const existing = mounted_page_views.get(markdown_view);
+	if (!existing) return;
+
+	mounted_page_views.delete(markdown_view);
+	void unmount(existing.view);
+
+	const { containerEl } = markdown_view;
+	containerEl.querySelector(".BC-page-views")?.remove();
+	containerEl
+		.querySelector(".cm-scroller")
+		?.classList.remove("BC-cm-scroller-inline-page-views");
+}
+
 export function cleanup_page_views(plugin: BreadcrumbsPlugin) {
 	const markdown_views = plugin.app.workspace.getLeavesOfType("markdown");
 	markdown_views.forEach((leaf) => {
-		if (!(leaf.view instanceof MarkdownView)) return;
-		const existing = mounted_page_views.get(leaf.view);
-		if (existing) {
-			mounted_page_views.delete(leaf.view);
-			void unmount(existing.view);
-		}
+		if (leaf.view instanceof MarkdownView) remove_page_view(leaf.view);
 	});
 }
 
@@ -67,10 +77,7 @@ export function redraw_page_views(plugin: BreadcrumbsPlugin) {
 			!plugin.settings.views.page.trail.enabled &&
 			!plugin.settings.views.page.prev_next.enabled
 		) {
-			if (existing) {
-				mounted_page_views.delete(markdown_view);
-				void unmount(existing.view);
-			}
+			remove_page_view(markdown_view);
 			return;
 		}
 

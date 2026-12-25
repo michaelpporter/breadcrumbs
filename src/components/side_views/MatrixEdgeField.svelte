@@ -10,6 +10,8 @@
 		type EdgeAttribute,
 	} from "src/graph/utils";
 	import { useOwned } from "src/stores/use_owned.svelte";
+	import type { OpenRows } from "src/utils/open_rows";
+	import { untrack } from "svelte";
 
 	// NOTE: These are available on settings, but they're modified in the parent component,
 
@@ -20,6 +22,8 @@
 		plugin: BreadcrumbsPlugin;
 		// 	so rather pass them in to receive updates
 		show_attributes: EdgeAttribute[];
+		/** Open state to start with, overriding `open`. Read once, on mount. */
+		restore_open?: OpenRows | undefined;
 	}
 
 	let {
@@ -28,7 +32,11 @@
 		edges,
 		plugin,
 		show_attributes,
+		restore_open = undefined,
 	}: Props = $props();
+
+	const restored = untrack(() => restore_open?.get(field.label));
+	if (restored !== undefined) open = restored;
 
 	let show_node_options = $derived(
 		plugin.settings.views.side.matrix.show_node_options,
@@ -42,6 +50,7 @@
 
 <details
 	class="BC-matrix-view-field BC-matrix-view-field-{field.label} tree-item"
+	data-bc-row={field.label}
 	bind:open
 >
 	<!-- svelte-ignore a11y_click_events_have_key_events -->

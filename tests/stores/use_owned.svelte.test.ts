@@ -46,6 +46,35 @@ describe("useOwned", () => {
 		expect(made[1].free).toHaveBeenCalledOnce(); // last freed on unmount
 	});
 
+	// Regression: Tree view renders once at depth 0, then an effect sets the
+	// default depth. The first traversal was replaced before useOwned's effect
+	// ever ran, so nothing freed it.
+	it("frees a value superseded before its effect first runs", async () => {
+		let key = $state(0);
+		const made: ReturnType<typeof fakeWasm>[] = [];
+
+		const cleanup = $effect.root(() => {
+			$effect(() => {
+				key = 1;
+			});
+			const owned = useOwned(() => {
+				const w = fakeWasm(key);
+				made.push(w);
+				return w;
+			});
+			void owned.current; // read during render, before effects
+		});
+		await tick();
+
+		expect(made.length).toBe(2);
+		expect(made[0].free).toHaveBeenCalledOnce();
+		expect(made[1].free).not.toHaveBeenCalled();
+
+		cleanup();
+		expect(made[0].free).toHaveBeenCalledOnce();
+		expect(made[1].free).toHaveBeenCalledOnce();
+	});
+
 	it("tolerates an undefined value", async () => {
 		let present = $state(false);
 		const w = fakeWasm(0);

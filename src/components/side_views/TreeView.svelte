@@ -19,7 +19,8 @@
 	import { FlatTraversalResult } from "wasm/pkg/breadcrumbs_graph_wasm";
 	import { sort_traversal, traverse } from "src/graph/traversal";
 	import { useOwned } from "src/stores/use_owned.svelte";
-	import { untrack } from "svelte";
+	import { read_open_rows, type OpenRows } from "src/utils/open_rows";
+	import { flushSync, untrack } from "svelte";
 	import { prepareFuzzySearch } from "obsidian";
 	import { effect_counter } from "src/utils/perf";
 	import { to_node_stringify_options } from "src/graph/utils";
@@ -67,6 +68,23 @@
 
 	let active_file = $derived($active_file_store);
 
+	/** Bumped by `refresh`: the graph isn't reactive, so data reads this too. */
+	let graph_version = $state(0);
+	let root_el: HTMLElement | undefined = $state();
+	let restore_open: OpenRows | undefined = $state.raw();
+
+	/** Reload graph data in place, keeping open rows, search and depth. */
+	export function refresh() {
+		// The lock can change outside this view: in settings, or by a rename.
+		const { lock_view, lock_path } = plugin.settings.views.side.tree;
+		settings.lock_view = lock_view;
+		settings.lock_path = lock_path;
+
+		restore_open = root_el && read_open_rows(root_el);
+		flushSync(() => graph_version++);
+		restore_open = undefined;
+	}
+
 	let depth = $state(0);
 	const tick_tree_depth = effect_counter("TreeView.depth");
 	$effect(() => {
@@ -80,6 +98,7 @@
 	// (and losing expand/collapse state) on every note navigation. See #768.
 	let entry_paths_cache: string[] | undefined;
 	let entry_paths = $derived.by(() => {
+		void graph_version;
 		const next = resolve_tree_entry_paths(plugin.graph, active_file?.path, {
 			lock_view: settings.lock_view,
 			lock_path: settings.lock_path,
@@ -104,9 +123,10 @@
 		entry_paths?.length === 1 ? entry_paths[0] : undefined,
 	);
 
-	let entry_node_data = $derived(
-		entry_path ? plugin.graph.get_node(entry_path) : undefined,
-	);
+	let entry_node_data = $derived.by(() => {
+		void graph_version;
+		return entry_path ? plugin.graph.get_node(entry_path) : undefined;
+	});
 
 	let root_open = $state(true);
 	const tick_tree_root_open = effect_counter("TreeView.root_open");
@@ -116,6 +136,7 @@
 	});
 
 	const owned_tree = useOwned(() => {
+		void graph_version;
 		if (entry_paths && entry_paths.length > 0) {
 			return traverse(plugin.graph, {
 				entry: entry_paths,
@@ -151,7 +172,7 @@
 	let search_query = $state("");
 
 	let visible_indices = $derived.by<Set<number> | null>(() => {
-		const query = search_query.trim();
+		const query = search_open ? search_query.trim() : "";
 		const tree = sorted_tree.tree;
 		if (!query || !tree) return null;
 
@@ -190,7 +211,7 @@
 	});
 </script>
 
-<div class="markdown-rendered BC-tree-view">
+<div class="markdown-rendered BC-tree-view" bind:this={root_el}>
 	<div class="nav-header">
 		<div class="nav-buttons-container">
 			<RebuildGraphButton
@@ -320,6 +341,7 @@
 									{plugin}
 									{node_stringify_options}
 									{visible_indices}
+									{restore_open}
 									show_attributes={settings.show_attributes}
 									data={sorted_tree.tree}
 									items={sorted_tree.tree.entry_nodes}
@@ -335,6 +357,7 @@
 						{plugin}
 						{node_stringify_options}
 						{visible_indices}
+						{restore_open}
 						show_attributes={settings.show_attributes}
 						data={sorted_tree.tree}
 						items={sorted_tree.tree.entry_nodes}

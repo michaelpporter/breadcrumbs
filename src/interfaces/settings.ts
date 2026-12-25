@@ -47,6 +47,7 @@ export interface PeriodNoteConfig {
 export type CrumbDestination = "frontmatter" | "dataview-inline";
 
 export interface BreadcrumbsSettings {
+	/** Edits were made that the graph doesn't reflect yet. */
 	is_dirty: boolean;
 
 	edge_fields: EdgeField[];

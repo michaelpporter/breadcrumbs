@@ -9,7 +9,8 @@ use breadcrumbs_graph_wasm::{
     },
     graph::NoteGraph,
     update::{
-        AddEdgeGraphUpdate, AddNoteGraphUpdate, RemoveNoteGraphUpdate, batch::BatchGraphUpdate,
+        AddEdgeGraphUpdate, AddNoteGraphUpdate, RemoveNoteGraphUpdate, RenameNoteGraphUpdate,
+        batch::BatchGraphUpdate,
     },
     utils::graph_eq,
 };
@@ -302,4 +303,97 @@ fn test_failed_update_keeps_graph_consistent() {
     assert!(graph_1.int_has_edge_by_name(&"0".to_string(), &"root".to_string(), &"up".to_string()));
     assert!(graph_eq(&graph_1.graph, &graph_2.graph));
     graph_1.assert_correct_trackers();
+}
+
+fn rename(graph: &mut NoteGraph, from: &str, to: &str) -> bool {
+    let mut batch = BatchGraphUpdate::new();
+    RenameNoteGraphUpdate::new(from.to_string(), to.to_string()).add_to_batch(&mut batch);
+    graph.apply_update(batch).is_ok()
+}
+
+fn node(path: &str) -> GCNodeData {
+    GCNodeData::new(path.to_string(), vec![], true, false, false)
+}
+
+fn edge(from: &str, to: &str, edge_type: &str) -> GCEdgeData {
+    GCEdgeData::new(
+        from.to_string(),
+        to.to_string(),
+        edge_type.to_string(),
+        "typed-link".to_string(),
+    )
+}
+
+// Regression: renaming a note to a path that other notes already link to left
+// the unresolved placeholder in the graph, holding those links, but no longer
+// reachable by name.
+#[wasm_bindgen_test]
+fn test_rename_onto_unresolved_node_takes_over_its_edges() {
+    let mut graph = NoteGraph::new();
+    graph
+        .build_graph(
+            vec![node("a"), node("src"), node("child")],
+            vec![
+                edge("a", "child", "down"),
+                edge("src", "b", "down"),
+                // Unresolved nodes can have outgoing edges too.
+                edge("b", "src", "up"),
+            ],
+            vec![],
+        )
+        .unwrap();
+
+    assert!(rename(&mut graph, "a", "b"));
+
+    assert_eq!(graph.graph.node_count(), 3);
+    assert!(graph.get_node("b".to_string()).unwrap().resolved);
+    assert!(graph.int_has_edge_by_name("b", "child", "down"));
+    assert!(graph.int_has_edge_by_name("src", "b", "down"));
+    assert!(graph.int_has_edge_by_name("b", "src", "up"));
+    graph.assert_correct_trackers();
+}
+
+#[wasm_bindgen_test]
+fn test_rename_onto_unresolved_node_does_not_duplicate_edges() {
+    let mut graph = NoteGraph::new();
+    graph
+        .build_graph(
+            vec![node("a"), node("src")],
+            vec![edge("src", "a", "down"), edge("src", "b", "down")],
+            vec![],
+        )
+        .unwrap();
+
+    assert!(rename(&mut graph, "a", "b"));
+
+    assert_eq!(graph.graph.node_count(), 2);
+    assert_eq!(graph.graph.edge_count(), 1);
+    graph.assert_correct_trackers();
+}
+
+#[wasm_bindgen_test]
+fn test_rename_onto_resolved_node_fails() {
+    let mut graph = NoteGraph::new();
+    graph
+        .build_graph(vec![node("a"), node("b")], vec![], vec![])
+        .unwrap();
+
+    assert!(!rename(&mut graph, "a", "b"));
+
+    assert!(graph.has_node("a".to_string()));
+    assert!(graph.has_node("b".to_string()));
+    graph.assert_correct_trackers();
+}
+
+#[wasm_bindgen_test]
+fn test_rename_to_same_name_does_nothing() {
+    let mut graph = NoteGraph::new();
+    graph
+        .build_graph(vec![node("a"), node("b")], vec![edge("a", "b", "down")], vec![])
+        .unwrap();
+
+    assert!(rename(&mut graph, "a", "a"));
+
+    assert!(graph.int_has_edge_by_name("a", "b", "down"));
+    graph.assert_correct_trackers();
 }

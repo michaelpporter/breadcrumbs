@@ -33,6 +33,7 @@ import { commit_setting } from "./settings/commit";
 import { migrate_old_settings } from "./settings/migration";
 import { reactive_settings } from "./stores/reactive_settings.svelte";
 import { EdgeFieldSuggestor } from "./suggestor/edge_fields";
+import { CoalescedRunner } from "./utils/coalesced_runner";
 import { deep_merge_objects } from "./utils/objects";
 import { Timer } from "./utils/timer";
 import { cleanup_page_views, redraw_page_views } from "./views/page";
@@ -72,6 +73,8 @@ export default class BreadcrumbsPlugin extends Plugin {
 	);
 
 	private _pending_rebuild = false;
+
+	private _rebuild_runner = new CoalescedRunner(() => this._rebuild_graph());
 
 	private _redraw_page_views_debouncer: Debouncer<[], void> = debounce(
 		() => {
@@ -121,13 +124,18 @@ export default class BreadcrumbsPlugin extends Plugin {
 		// Init event bus
 		this.events = new Events();
 		// A graph update triggers a redraw of all views
-		this.events.on(BCEvent.GRAPH_UPDATE, () => {
-			this.graph_version++;
-			this.refreshViews();
-		});
-		this.events.on(BCEvent.REDRAW_PAGE_VIEWS, () => {
-			redraw_page_views(this);
-		});
+		// Registered, so a rebuild that ends after unload can't redraw anything
+		this.registerEvent(
+			this.events.on(BCEvent.GRAPH_UPDATE, () => {
+				this.graph_version++;
+				this.refreshViews();
+			}),
+		);
+		this.registerEvent(
+			this.events.on(BCEvent.REDRAW_PAGE_VIEWS, () => {
+				redraw_page_views(this);
+			}),
+		);
 
 		// Init wasm
 		await init({ module_or_path: wasmbin });
@@ -253,6 +261,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("create", (file) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
 						const batch = new BatchGraphUpdate();
 						new AddNoteGraphUpdate(
 							new GCNodeData(file.path, [], true, false, false),
@@ -265,6 +274,8 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("rename", (file, old_path) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
+						this.update_lock_paths(old_path, file.path);
 						const batch = new BatchGraphUpdate();
 						new RenameNoteGraphUpdate(
 							old_path,
@@ -278,6 +289,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 			this.registerEvent(
 				this.app.vault.on("delete", (file) => {
 					if (file instanceof TFile && file.extension === "md") {
+						this._rebuild_runner.invalidate();
 						const batch = new BatchGraphUpdate();
 						new RemoveNoteGraphUpdate(file.path).add_to_batch(
 							batch,
@@ -327,6 +339,9 @@ export default class BreadcrumbsPlugin extends Plugin {
 	}
 
 	onunload() {
+		this._rebuild_debouncer.cancel();
+		this._redraw_page_views_debouncer.cancel();
+		this._save_debouncer.run(); // Saves now, if a save is pending
 		cleanup_page_views(this);
 	}
 
@@ -337,6 +352,16 @@ export default class BreadcrumbsPlugin extends Plugin {
 		);
 		reactive_settings.init(merged);
 		this.settings = reactive_settings.current;
+	}
+
+	/** Keep side views locked to a note when it's renamed. */
+	private update_lock_paths(old_path: string, new_path: string) {
+		const { tree, matrix } = this.settings.views.side;
+		for (const view of [tree, matrix]) {
+			if (view.lock_path !== old_path) continue;
+			view.lock_path = new_path;
+			this.saveSettingsDebounced();
+		}
 	}
 
 	private handleFileMenu(menu: Menu, file: TAbstractFile): void {
@@ -350,8 +375,11 @@ export default class BreadcrumbsPlugin extends Plugin {
 	}
 
 	async saveSettings() {
-		reactive_settings.current.is_dirty = false;
-		await this.saveData(reactive_settings.snapshot());
+		// `is_dirty` is about this session's graph. Startup always rebuilds.
+		await this.saveData({
+			...reactive_settings.snapshot(),
+			is_dirty: false,
+		});
 	}
 
 	/**
@@ -388,8 +416,18 @@ export default class BreadcrumbsPlugin extends Plugin {
 	/**
 	 * Rebuilds the graph.
 	 * When done, Rust will emit a `graph-update` event.
+	 *
+	 * Only one rebuild runs at a time. A call made during a rebuild triggers
+	 * one more afterwards, and resolves when that one is done.
 	 */
-	async rebuildGraph() {
+	rebuildGraph() {
+		return this._rebuild_runner.request();
+	}
+
+	private async _rebuild_graph() {
+		// Cleared first, so an edit made during the rebuild sets it again.
+		this.settings.is_dirty = false;
+
 		const timer = new Timer();
 
 		const notice = this.settings.commands.rebuild_graph.notify

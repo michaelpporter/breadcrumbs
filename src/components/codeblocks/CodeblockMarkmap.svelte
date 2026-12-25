@@ -57,6 +57,12 @@
 
 	let active_file = $derived($active_file_store);
 
+	function clear_data() {
+		const old_data = data;
+		data = undefined; // clear before freeing so derivations never read a freed handle
+		old_data?.free();
+	}
+
 	export function update() {
 		const { source_path, max_depth } = resolve_codeblock_source(
 			options,
@@ -82,7 +88,7 @@
 				plugin.graph.has_node(p),
 			);
 			if (!any_in_graph) {
-				data = undefined;
+				clear_data();
 				error = "None of the `from` notes exist in the graph.";
 				return;
 			}
@@ -92,7 +98,7 @@
 				source_path,
 			);
 			if (validation_error) {
-				data = undefined;
+				clear_data();
 				error = validation_error;
 				return;
 			}
@@ -180,7 +186,7 @@
 	// Markmap SVG rendering
 	let svg_el: SVGElement | undefined = $state(undefined);
 	let toolbar_el: HTMLDivElement | undefined = $state(undefined);
-	let mm: Markmap | undefined;
+	let mm: Markmap | undefined = $state.raw(undefined);
 	const transformer = new Transformer();
 
 	// Strip [[path|alias]] wikilinks to clean display names and build a
@@ -227,32 +233,37 @@
 		);
 	}
 
+	// The <svg> only exists while there is something to show, so tie the map's
+	// lifetime to the element: a new element needs a new map.
 	$effect(() => {
-		if (!svg_el || !display_code) return;
+		if (!svg_el) return;
+		const svg = svg_el;
+		const map = Markmap.create(svg);
+		svg.addEventListener("click", handle_node_click);
+
+		const toolbar = Toolbar.create(map);
+		toolbar.showBrand = false;
+		// "dark" duplicates Obsidian's own theme toggle -- drop it.
+		toolbar.setItems(toolbar.items.filter((item) => item !== "dark"));
+		toolbar_el?.appendChild(toolbar.el);
+
+		mm = map;
+		return () => {
+			svg.removeEventListener("click", handle_node_click);
+			toolbar.el.remove();
+			map.destroy();
+			mm = undefined;
+		};
+	});
+
+	$effect(() => {
+		if (!mm || !display_code) return;
 		const { root } = transformer.transform(display_code);
-		if (mm) {
-			mm.setData(root);
-			void mm.fit();
-		} else {
-			mm = Markmap.create(svg_el, undefined, root);
-			svg_el.addEventListener("click", handle_node_click);
-			void mm.fit();
-
-			const toolbar = Toolbar.create(mm);
-			toolbar.showBrand = false;
-			// "dark" duplicates Obsidian's own theme toggle -- drop it.
-			toolbar.setItems(
-				toolbar.items.filter((item) => item !== "dark"),
-			);
-			toolbar_el?.appendChild(toolbar.el);
-		}
+		void mm.setData(root);
+		void mm.fit();
 	});
 
-	onDestroy(() => {
-		svg_el?.removeEventListener("click", handle_node_click);
-		mm?.destroy();
-		data?.free();
-	});
+	onDestroy(() => data?.free());
 
 	onMount(() => {
 		update();

@@ -4,6 +4,7 @@
 	import type BreadcrumbsPlugin from "src/main";
 	import { active_file_store } from "src/stores/active_file";
 	import { onDestroy } from "svelte";
+	import { CoalescedRunner } from "src/utils/coalesced_runner";
 	import { effect_counter } from "src/utils/perf";
 
 	interface Props {
@@ -29,7 +30,7 @@
 
 	// we need to pass both the mermaid string and the target element, so that it re-renders when the mermaid string changes
 	// and for the initial render the target element is undefined, so we need to check for that
-	async function render(markdown: string): Promise<void> {
+	async function render(): Promise<void> {
 		if (!el) return;
 
 		el.empty();
@@ -43,17 +44,26 @@
 
 		return MarkdownRenderer.render(
 			plugin.app,
-			markdown,
+			next.markdown,
 			el,
-			source_path ?? active_file?.path ?? "",
+			next.source_path,
 			component,
 		);
 	}
 
+	let next = { markdown: "", source_path: "" };
+	// Rendering is async: overlapping renders would both append to `el`.
+	const runner = new CoalescedRunner(render);
+
 	const tick_render_md = effect_counter("RenderMarkdown");
 	$effect(() => {
 		tick_render_md();
-		void render(markdown);
+		if (!el) return;
+		next = {
+			markdown,
+			source_path: source_path ?? active_file?.path ?? "",
+		};
+		void runner.request();
 	});
 
 	onDestroy(() => {
