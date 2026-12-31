@@ -32,11 +32,12 @@ Breadcrumbs limits how much of the graph it follows, so large vaults stay fast:
 
 See [Traversal limits](https://breadcrumbs-docs.michaelpporter.com/concepts/#traversal-limits) for the full list.
 
-## Obsidian 1.13
+## Obsidian versions
 
-As of 4.15.0, Breadcrumbs requires Obsidian 1.13 or later (`minAppVersion` 1.13.0). The settings tab uses the new declarative settings API, so every section appears in global settings search and supports page-based navigation. The legacy imperative `display()` fallback has been removed.
+Breadcrumbs 4.22.0+ requires Obsidian 1.14.0 or later. On an older version, use the last Breadcrumbs release that supports it. These releases keep working but no longer get fixes:
 
-Still on Obsidian 1.12? Use Breadcrumbs 4.14.2 — the last release supporting 1.12. Fixes for the 1.12 line are maintained on the [`1.12-compat`](https://github.com/michaelpporter/breadcrumbs/tree/1.12-compat) branch.
+- **Obsidian 1.13:** Breadcrumbs 4.21.14
+- **Obsidian 1.12 (1.12.3 or later):** Breadcrumbs 4.14.7, from the frozen [`1.12-compat`](https://github.com/michaelpporter/breadcrumbs/tree/1.12-compat) branch
 
 ## Demo Vault
 
