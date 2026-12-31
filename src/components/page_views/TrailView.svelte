@@ -37,6 +37,11 @@
 		selected_paths: PathList | undefined;
 		hit_depth_limit: boolean;
 	} = $derived.by(() => {
+		// Notes in excluded folders aren't in the graph, and rec_traverse throws on them.
+		if (!plugin.graph.has_node(file_path)) {
+			return { selected_paths: undefined, hit_depth_limit: false };
+		}
+
 		let edge_field_labels = resolve_field_group_labels(
 			plugin.settings.edge_field_groups,
 			settings.field_group_labels,

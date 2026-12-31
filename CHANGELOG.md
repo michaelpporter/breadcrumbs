@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+* **The trail no longer disappears when you close and reopen a note.** Page views of closed notes are now removed. Before, they stayed in memory, logged a "Revision mismatch" error on every rebuild, and could stop new trails from showing. Refs #835, #837
+* **An open note in an excluded folder no longer hides the trails of other open notes.**
+
 ## 4.X
 
 ### [4.24.0](https://github.com/michaelpporter/breadcrumbs/compare/4.23.0...4.24.0) (2026-12-25)

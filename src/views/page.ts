@@ -31,7 +31,8 @@ export const can_reuse_page_view = (
 	existing.file_path === next.file_path &&
 	existing.graph_version === next.graph_version;
 
-const mounted_page_views = new WeakMap<MarkdownView, PageViewMountState>();
+// Not a WeakMap: closed notes must be findable, so they can be unmounted.
+const mounted_page_views = new Map<MarkdownView, PageViewMountState>();
 
 /** Unmount a note's page view and remove its container. */
 function remove_page_view(markdown_view: MarkdownView) {
@@ -48,15 +49,23 @@ function remove_page_view(markdown_view: MarkdownView) {
 		?.classList.remove("BC-cm-scroller-inline-page-views");
 }
 
-export function cleanup_page_views(plugin: BreadcrumbsPlugin) {
-	const markdown_views = plugin.app.workspace.getLeavesOfType("markdown");
-	markdown_views.forEach((leaf) => {
-		if (leaf.view instanceof MarkdownView) remove_page_view(leaf.view);
-	});
+export function cleanup_page_views() {
+	for (const markdown_view of mounted_page_views.keys()) {
+		remove_page_view(markdown_view);
+	}
 }
 
 export function redraw_page_views(plugin: BreadcrumbsPlugin) {
 	const markdown_views = plugin.app.workspace.getLeavesOfType("markdown");
+
+	// Unmount the views of closed notes. Left mounted, they leak, and they throw
+	// "Revision mismatch" on their old edges, which stops new trails from
+	// rendering (#835, #837).
+	const open_views = new Set(markdown_views.map((leaf) => leaf.view));
+	for (const markdown_view of mounted_page_views.keys()) {
+		if (!open_views.has(markdown_view)) remove_page_view(markdown_view);
+	}
+
 	if (!markdown_views.length) {
 		log.debug("redraw_page_views > No markdown views found");
 		return;
