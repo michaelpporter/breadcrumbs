@@ -342,7 +342,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 		this._rebuild_debouncer.cancel();
 		this._redraw_page_views_debouncer.cancel();
 		this._save_debouncer.run(); // Saves now, if a save is pending
-		cleanup_page_views(this);
+		cleanup_page_views();
 	}
 
 	async loadSettings() {

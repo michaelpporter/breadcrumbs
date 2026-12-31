@@ -52,6 +52,7 @@ export function getAllTags(cache: {
 
 export const Platform = { isMobileApp: false };
 
+export class MarkdownView {}
 export class Plugin {}
 export class PluginSettingTab {}
 export class Modal {}
