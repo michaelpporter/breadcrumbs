@@ -1,6 +1,7 @@
 import { Notice } from "obsidian";
 import SimpleInput from "src/components/input/SimpleInput.svelte";
 import { VIEW_IDS } from "src/const/views";
+import { t } from "src/i18n";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
 import { CreateCanvasModal } from "src/modals/CreateCanvasModal";
@@ -21,14 +22,20 @@ import { thread } from "./thread";
 export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	plugin.addCommand({
 		id: "rebuild-graph",
-		name: "Rebuild graph",
+		name: t("commands.rebuild_graph.name"),
 		callback: async () => await plugin.rebuildGraph(),
 	});
 
 	Object.keys(VIEW_IDS).forEach((view_id) => {
 		plugin.addCommand({
 			id: `open-${view_id}-view`,
-			name: `Open ${view_id} view`,
+			name: t("commands.open_view.name", {
+				view: t(
+					view_id === "tree"
+						? "views.tree.short"
+						: "views.matrix.short",
+				),
+			}),
 			callback: () =>
 				plugin.activateView(VIEW_IDS[view_id as keyof typeof VIEW_IDS]),
 		});
@@ -36,7 +43,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 
 	plugin.addCommand({
 		id: "create-list-index",
-		name: "Create list index",
+		name: t("commands.list_index.name"),
 		checkCallback: (checking) => {
 			if (!get(active_file_store)) return false;
 			if (!checking) new CreateListIndexModal(plugin.app, plugin).open();
@@ -46,7 +53,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 
 	plugin.addCommand({
 		id: "graph-stats",
-		name: "Show/copy graph stats",
+		name: t("commands.graph_stats.name"),
 		callback: async () => {
 			const stats = get_graph_stats(plugin.graph, {
 				groups: plugin.settings.edge_field_groups,
@@ -55,19 +62,19 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 
 			await navigator.clipboard.writeText(JSON.stringify(stats, null, 2));
 
-			new Notice("Graph stats copied to clipboard");
+			new Notice(t("notices.graph_stats_copied"));
 		},
 	});
 
 	plugin.addCommand({
 		id: "generate-edge-audit-report",
-		name: "Generate edge audit report",
+		name: t("commands.edge_audit.name"),
 		callback: async () => await generate_edge_audit_report(plugin),
 	});
 
 	plugin.addCommand({
 		id: "freeze-implied-edges-to-note",
-		name: "Freeze implied edges to note",
+		name: t("commands.freeze_to_note.name"),
 		callback: async () => {
 			// TODO: Probably add an intermediate modal to specify options
 			// The whole point is to make implied edges explicit
@@ -83,30 +90,32 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 				plugin.settings.commands.freeze_implied_edges.default_options,
 			);
 
-			new Notice("Implied edges frozen to note");
+			new Notice(t("notices.freeze_to_note_done"));
 		},
 	});
 
 	plugin.addCommand({
 		id: "freeze-implied-edges-to-vault",
-		name: "Freeze implied edges to all notes in vault",
+		name: t("commands.freeze_to_vault.name"),
 		callback: async () => {
-			const PROMPT_TARGET = "FREEZE TO VAULT";
+			const PROMPT_TARGET = t("commands.freeze_to_vault.prompt_target");
 
 			new GenericModal(plugin.app, (modal) => {
 				mount(SimpleInput, {
 					target: modal.contentEl,
 					props: {
-						label: `Type '${PROMPT_TARGET}' to confirm`,
+						label: t("commands.freeze_to_vault.prompt", {
+							target: PROMPT_TARGET,
+						}),
 						disabled_cb: (value: string) => value !== PROMPT_TARGET,
 						submit_cb: async (value: string) => {
 							if (value !== PROMPT_TARGET) {
-								new Notice("Command cancelled");
+								new Notice(t("notices.command_cancelled"));
 							} else {
 								const timer = new Timer();
 
 								const notice = new Notice(
-									"Freezing implied edges to all notes in vault...",
+									t("notices.freeze_to_vault_working"),
 								);
 
 								await Promise.all(
@@ -124,7 +133,9 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 								);
 
 								notice.setMessage(
-									`Implied edges frozen to all notes in ${timer.elapsed_str()}ms`,
+									t("notices.freeze_to_vault_done", {
+										ms: timer.elapsed_str(),
+									}),
 								);
 							}
 
@@ -139,7 +150,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	// Export the active note's neighbourhood to a JSON Canvas file
 	plugin.addCommand({
 		id: "export-to-canvas",
-		name: "Export to canvas",
+		name: t("commands.export_canvas.name"),
 		checkCallback: (checking) => {
 			if (!get(active_file_store)) return false;
 			if (!checking) new CreateCanvasModal(plugin.app, plugin).open();
@@ -150,7 +161,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	// Fuzzy-pick a neighbour of the active note and jump to it
 	plugin.addCommand({
 		id: "jump-to-neighbour-picker",
-		name: "Jump to neighbour (picker)",
+		name: t("commands.jump_picker.name"),
 		checkCallback: (checking) => {
 			const active_file = get(active_file_store);
 			if (!active_file) return false;
@@ -165,7 +176,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	plugin.settings.edge_field_groups.forEach((group) => {
 		plugin.addCommand({
 			id: `jump-to-first-neighbour-group:${group.label}`,
-			name: `Jump to first neighbour by group:${group.label}`,
+			name: t("commands.jump_group.name", { label: group.label }),
 			callback: () => jump_to_neighbour(plugin, { fields: group.fields }),
 		});
 	});
@@ -174,7 +185,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	plugin.settings.edge_fields.forEach(({ label }) => {
 		plugin.addCommand({
 			id: `jump-to-first-neighbour-field:${label}`,
-			name: `Jump to first neighbour by field:${label}`,
+			name: t("commands.jump_field.name", { label }),
 			callback: () => jump_to_neighbour(plugin, { fields: [label] }),
 		});
 	});
@@ -183,7 +194,7 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 	plugin.settings.edge_fields.forEach(({ label }) => {
 		plugin.addCommand({
 			id: `thread-field:${label}`,
-			name: `Thread by field:${label}`,
+			name: t("commands.thread_field.name", { label }),
 			callback: () =>
 				thread(
 					plugin,
@@ -195,14 +206,18 @@ export function init_all_commands(plugin: BreadcrumbsPlugin) {
 
 	plugin.addCommand({
 		id: "toggle-sticky-page-views",
-		name: "Toggle sticky page views",
+		name: t("commands.toggle_sticky.name"),
 		callback: async () => {
 			plugin.settings.views.page.all.sticky =
 				!plugin.settings.views.page.all.sticky;
 			await plugin.saveSettings();
 			redraw_page_views(plugin);
 			new Notice(
-				`Page views sticky: ${plugin.settings.views.page.all.sticky ? "on" : "off"}`,
+				t("notices.sticky_state", {
+					state: plugin.settings.views.page.all.sticky
+						? t("common.on")
+						: t("common.off"),
+				}),
 			);
 		},
 	});

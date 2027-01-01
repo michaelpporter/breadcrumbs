@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type BreadcrumbsPlugin from "src/main";
 	import { active_file_store } from "src/stores/active_file";
 	import {
@@ -265,7 +266,7 @@
 			<div class="bc:flex bc:items-center bc:gap-1">
 				<button
 					class="clickable-icon nav-action-button bc:aspect-square bc:text-lg"
-					aria-label="Decrease max depth"
+					aria-label={t("components.tree_view.decrease_depth")}
 					disabled={depth <= 1}
 					onclick={() => (depth = Math.max(1, depth - 1))}
 				>
@@ -275,7 +276,7 @@
 				<span
 					class="bc:font-mono bc:text-sm"
 					aria-label={tree?.hit_depth_limit
-						? "Some nodes have been truncated"
+						? t("components.tree_view.truncated")
 						: ""}
 				>
 					{depth}{tree?.hit_depth_limit ? "+" : ""}
@@ -283,7 +284,7 @@
 
 				<button
 					class="clickable-icon nav-action-button bc:aspect-square bc:text-lg"
-					aria-label="Increase max depth"
+					aria-label={t("components.tree_view.increase_depth")}
 					onclick={() => (depth = depth + 1)}
 				>
 					+
@@ -297,7 +298,7 @@
 			<!-- svelte-ignore a11y_autofocus -->
 			<input
 				type="search"
-				placeholder="Search notes..."
+				placeholder={t("components.tree_view.search_placeholder")}
 				autofocus
 				bind:value={search_query}
 				onkeydown={(e) => {
@@ -367,7 +368,9 @@
 					/>
 				{/if}
 			{:else}
-				<div class="search-empty-state">No paths found</div>
+				<div class="search-empty-state">
+					{t("components.tree_view.no_paths")}
+				</div>
 			{/if}
 		{/key}
 	</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { MergeIcon, SplitIcon } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 
 	interface Props {
 		cls?: string;
@@ -12,7 +13,9 @@
 
 <button
 	class={cls}
-	aria-label={merge_fields ? "Separate Fields" : "Merge Fields"}
+	aria-label={merge_fields
+		? t("components.buttons.separate_fields")
+		: t("components.buttons.merge_fields")}
 	onclick={() => (merge_fields = !merge_fields)}
 >
 	{#if merge_fields}

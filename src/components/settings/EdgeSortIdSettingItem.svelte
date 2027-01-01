@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { type EdgeSortId } from "src/const/graph";
+	import { t } from "src/i18n";
 	import { effect_counter } from "src/utils/perf";
 	import EdgeSortIdSelector from "../selector/EdgeSortIdSelector.svelte";
 	import SettingItem from "./SettingItem.svelte";
@@ -24,8 +25,8 @@
 </script>
 
 <SettingItem
-	name="Edge Sort"
-	description="Select the sorting method for the edges in the graph."
+	name={t("settings.item.edge_sort.name")}
+	description={t("settings.item.edge_sort.desc")}
 >
 	<EdgeSortIdSelector bind:edge_sort_id />
 </SettingItem>

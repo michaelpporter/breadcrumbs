@@ -1,5 +1,6 @@
 import { Notice } from "obsidian";
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 import { mount } from "svelte";
@@ -10,8 +11,8 @@ export const _add_settings_trail_view = (
 	containerEl: HTMLElement,
 ) => {
 	new_setting(containerEl, {
-		name: "Enable trail view",
-		desc: "Show the trail view at the top of the page",
+		name: t("settings.trail.enable.name"),
+		desc: t("settings.trail.enable.desc"),
 		toggle: {
 			value: plugin.settings.views.page.trail.enabled,
 			cb: async (value) => {
@@ -23,11 +24,15 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Format",
-		desc: "Format of the trail view",
+		name: t("settings.trail.format.name"),
+		desc: t("settings.trail.format.desc"),
 		select: {
 			value: plugin.settings.views.page.trail.format,
 			options: ["grid", "path"],
+			labels: {
+				grid: t("settings.trail.format.grid"),
+				path: t("settings.trail.format.path"),
+			},
 			cb: async (value) => {
 				plugin.settings.views.page.trail.format = value;
 
@@ -37,11 +42,16 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Path selection",
-		desc: "How to select the path(s) to display in the trail view",
+		name: t("settings.trail.selection.name"),
+		desc: t("settings.trail.selection.desc"),
 		select: {
 			value: plugin.settings.views.page.trail.selection,
 			options: ["all", "shortest", "longest"],
+			labels: {
+				all: t("settings.trail.selection.all"),
+				shortest: t("settings.trail.selection.shortest"),
+				longest: t("settings.trail.selection.longest"),
+			},
 			cb: async (value) => {
 				plugin.settings.views.page.trail.selection = value;
 
@@ -51,17 +61,17 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Default depth",
-		desc: "Default depth of the trail view",
+		name: t("settings.trail.default_depth.name"),
+		desc: t("settings.trail.default_depth.desc"),
 		input: {
 			value: plugin.settings.views.page.trail.default_depth.toString(),
 			cb: async (value) => {
 				const int = parseInt(value);
 				if (isNaN(int)) {
-					new Notice("Depth must be a number");
+					new Notice(t("notices.depth_number"));
 					return;
 				} else if (int < 0) {
-					new Notice("Depth must be a non-negative number");
+					new Notice(t("notices.depth_non_negative"));
 					return;
 				}
 
@@ -87,8 +97,8 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Merge fields",
-		desc: "Merge fields in the traversal, instead of keeping their paths separate",
+		name: t("settings.trail.merge_fields.name"),
+		desc: t("settings.trail.merge_fields.desc"),
 		toggle: {
 			value: plugin.settings.views.page.trail.merge_fields,
 			cb: async (value) => {
@@ -100,8 +110,8 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Show controls",
-		desc: "Show controls to change the depth/format/path-selection of the trail view",
+		name: t("settings.trail.show_controls.name"),
+		desc: t("settings.trail.show_controls.desc"),
 		toggle: {
 			value: plugin.settings.views.page.trail.show_controls,
 			cb: async (value) => {
@@ -113,8 +123,8 @@ export const _add_settings_trail_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "No path message",
-		desc: "Message to display when there is no path to display. Leave blank to hide the trail view when there is no path.",
+		name: t("settings.trail.no_path_message.name"),
+		desc: t("settings.trail.no_path_message.desc"),
 		input: {
 			value: plugin.settings.views.page.trail.no_path_message,
 			cb: async (value) => {

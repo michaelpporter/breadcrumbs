@@ -2,6 +2,7 @@
 	import { ImageIcon, PencilIcon } from "lucide-svelte";
 	import type { ICodeblock } from "src/codeblocks/schema";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import type { BreadcrumbsError } from "src/interfaces/graph";
 	import { log } from "src/logger";
 	import type BreadcrumbsPlugin from "src/main";
@@ -171,7 +172,7 @@
 
 				<button
 					role="link"
-					aria-label="View Image on mermaid.ink"
+					aria-label={t("components.mermaid.view_image")}
 					class="clickable-icon nav-action-button"
 					onclick={() => {
 						window.open(Mermaid.to_image_link(code), "_blank");
@@ -182,7 +183,7 @@
 
 				<button
 					role="link"
-					aria-label="Live Edit on mermaid.live"
+					aria-label={t("components.mermaid.live_edit")}
 					class="clickable-icon nav-action-button"
 					onclick={() => {
 						window.open(Mermaid.to_live_edit_link(code), "_blank");

@@ -1,4 +1,5 @@
 import { Notice } from "obsidian";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { active_file_store } from "src/stores/active_file";
 import { reveal_in_notebook_navigator } from "src/utils/obsidian";
@@ -29,7 +30,7 @@ export async function jump_to_neighbour(
 
 	if (!matches.length) {
 		new Notice(
-			`No matches found with attributes: ${options.fields.join(", ")}`,
+			t("notices.no_matches", { fields: options.fields.join(", ") }),
 		);
 		return;
 	} else {

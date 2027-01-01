@@ -2,6 +2,7 @@
 	import { FileJson } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
 	import type { EdgeAttribute } from "src/graph/utils";
+	import { t } from "src/i18n";
 	import { ShowAttributesSelectorMenu } from "src/menus/ShowAttributesMenu";
 	import { effect_counter } from "src/utils/perf";
 
@@ -34,7 +35,7 @@
 
 <button
 	class={cls}
-	aria-label="Change which edge attributes show"
+	aria-label={t("components.selectors.change_attributes")}
 	onclick={(e) => {
 		ShowAttributesSelectorMenu({
 			exclude_attributes,

@@ -1,4 +1,5 @@
 import { FuzzySuggestModal } from "obsidian";
+import { t } from "src/i18n";
 import type { EdgeField } from "src/interfaces/settings";
 import type BreadcrumbsPlugin from "src/main";
 
@@ -16,13 +17,16 @@ export class FieldFuzzySuggester extends FuzzySuggestModal<EdgeField> {
 		this.cb = cb;
 		this.plugin = plugin;
 
-		this.setPlaceholder("Choose a field...");
+		this.setPlaceholder(t("modal.field_fuzzy.placeholder"));
 		this.setContent(value ? value.label : "");
 
 		this.setInstructions([
-			{ command: "↑↓", purpose: "Navigate" },
-			{ command: "↵", purpose: "Choose" },
-			{ command: "Ctrl+Enter", purpose: "Choose and close" },
+			{ command: "↑↓", purpose: t("modal.fuzzy.navigate") },
+			{ command: "↵", purpose: t("modal.field_fuzzy.choose") },
+			{
+				command: "Ctrl+Enter",
+				purpose: t("modal.field_fuzzy.choose_and_close"),
+			},
 		]);
 	}
 

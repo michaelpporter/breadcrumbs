@@ -2,6 +2,7 @@
 	import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
 	import { type EdgeSortId } from "src/const/graph";
+	import { t } from "src/i18n";
 	import { EdgeSortIdMenu } from "src/menus/EdgeSortIdMenu";
 
 	interface Props {
@@ -19,7 +20,7 @@
 
 <button
 	class="bc:flex bc:gap-1 {cls}"
-	aria-label="Change sort field/order"
+	aria-label={t("components.selectors.change_sort")}
 	onclick={(e) => {
 		EdgeSortIdMenu({
 			exclude_fields,

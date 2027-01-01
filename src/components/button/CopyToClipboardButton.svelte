@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CheckIcon, ClipboardIcon } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import { copy_to_clipboard } from "src/utils/obsidian";
 
 	interface Props {
@@ -13,7 +14,7 @@
 	let {
 		cls = "",
 		text,
-		aria_label = "Copy to Clipboard",
+		aria_label = undefined,
 		options = {},
 	}: Props = $props();
 
@@ -32,7 +33,13 @@
 	};
 </script>
 
-<button class={cls} aria-label={copied ? "Copied!" : aria_label} onclick={copy}>
+<button
+	class={cls}
+	aria-label={copied
+		? t("components.buttons.copied")
+		: (aria_label ?? t("components.buttons.copy"))}
+	onclick={copy}
+>
 	{#if copied}
 		<CheckIcon size={ICON_SIZE} />
 	{:else}

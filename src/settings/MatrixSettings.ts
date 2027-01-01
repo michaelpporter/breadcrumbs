@@ -4,6 +4,7 @@ import MatrixFieldOrderSettingItem from "src/components/settings/MatrixFieldOrde
 import ShowAttributesSettingItem from "src/components/settings/ShowAttributesSettingItem.svelte";
 import type { EdgeSortId } from "src/const/graph";
 import type { EdgeAttribute } from "src/graph/utils";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 import { mount } from "svelte";
@@ -14,8 +15,8 @@ export const _add_settings_matrix = (
 	containerEl: HTMLElement,
 ) => {
 	new_setting(containerEl, {
-		name: "Collapse",
-		desc: "Collapse the matrix by default",
+		name: t("settings.matrix.collapse.name"),
+		desc: t("settings.matrix.collapse.desc"),
 		toggle: {
 			value: plugin.settings.views.side.matrix.collapse,
 			cb: async (checked) => {
@@ -27,8 +28,8 @@ export const _add_settings_matrix = (
 	});
 
 	new_setting(containerEl, {
-		name: "Custom field sorting",
-		desc: "Sort matrix edge fields by a custom label order.",
+		name: t("settings.matrix.custom_sort.name"),
+		desc: t("settings.matrix.custom_sort.desc"),
 		toggle: {
 			value: plugin.settings.views.side.matrix.custom_sort_fields,
 			cb: async (checked) => {
@@ -94,8 +95,8 @@ export const _add_settings_matrix = (
 	});
 
 	new_setting(containerEl, {
-		name: "Lock view",
-		desc: "Lock the matrix view to the current file",
+		name: t("settings.matrix.lock_view.name"),
+		desc: t("settings.matrix.lock_view.desc"),
 		toggle: {
 			value: plugin.settings.views.side.matrix.lock_view,
 			cb: async (value) => {
@@ -107,8 +108,8 @@ export const _add_settings_matrix = (
 	});
 
 	new_setting(containerEl, {
-		name: "Lock path",
-		desc: "Path to lock the matrix view to (overrides current file)",
+		name: t("settings.matrix.lock_path.name"),
+		desc: t("settings.matrix.lock_path.desc"),
 		input: {
 			value: plugin.settings.views.side.matrix.lock_path,
 			cb: async (value) => {

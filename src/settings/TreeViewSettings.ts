@@ -3,6 +3,7 @@ import EdgeSortIdSettingItem from "src/components/settings/EdgeSortIdSettingItem
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
 import type { EdgeSortId } from "src/const/graph";
 import type { EdgeAttribute } from "src/graph/utils";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 import { mount } from "svelte";
@@ -14,8 +15,8 @@ export const _add_settings_tree_view = (
 	containerEl: HTMLElement,
 ) => {
 	new_setting(containerEl, {
-		name: "Collapse",
-		desc: "Collapse the tree by default",
+		name: t("settings.tree.collapse.name"),
+		desc: t("settings.tree.collapse.desc"),
 		toggle: {
 			value: plugin.settings.views.side.tree.collapse,
 			cb: async (checked) => {
@@ -27,8 +28,8 @@ export const _add_settings_tree_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Find root",
-		desc: "Walk up the hierarchy to find the root note, then display the tree from there. When off, the tree starts from the current file.",
+		name: t("settings.tree.find_root.name"),
+		desc: t("settings.tree.find_root.desc"),
 		toggle: {
 			value: plugin.settings.views.side.tree.find_root,
 			cb: async (checked) => {
@@ -42,9 +43,8 @@ export const _add_settings_tree_view = (
 	mount(FieldGroupLabelsSettingItem, {
 		target: containerEl,
 		props: {
-			name: "Find root field groups",
-			description:
-				"Which edge-type groups to follow when walking up to the root. Typically 'ups'.",
+			name: t("settings.tree.find_root_groups.name"),
+			description: t("settings.tree.find_root_groups.desc"),
 			edge_field_groups: plugin.settings.edge_field_groups,
 			field_group_labels:
 				plugin.settings.views.side.tree.find_root_field_group_labels,
@@ -58,17 +58,17 @@ export const _add_settings_tree_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Default depth",
-		desc: "Default depth of the tree view",
+		name: t("settings.tree.default_depth.name"),
+		desc: t("settings.tree.default_depth.desc"),
 		input: {
 			value: plugin.settings.views.side.tree.default_depth.toString(),
 			cb: async (value) => {
 				const int = parseInt(value);
 				if (isNaN(int)) {
-					new Notice("Depth must be a number");
+					new Notice(t("notices.depth_number"));
 					return;
 				} else if (int < 0) {
-					new Notice("Depth must be a non-negative number");
+					new Notice(t("notices.depth_non_negative"));
 					return;
 				}
 
@@ -106,9 +106,8 @@ export const _add_settings_tree_view = (
 	mount(FieldGroupLabelsSettingItem, {
 		target: containerEl,
 		props: {
-			name: "Field groups",
-			description:
-				"Which edge-type groups this view follows. Include downs so the tree can traverse down (parent → child), including Dendron hubs to their children. With only ups, only up (child → parent) edges are used.",
+			name: t("settings.tree.field_groups.name"),
+			description: t("settings.tree.field_groups.desc"),
 			edge_field_groups: plugin.settings.edge_field_groups,
 			field_group_labels:
 				plugin.settings.views.side.tree.field_group_labels,
@@ -121,8 +120,8 @@ export const _add_settings_tree_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Merge fields",
-		desc: "Merge fields in the traversal, instead of keeping their paths separate",
+		name: t("settings.tree.merge_fields.name"),
+		desc: t("settings.tree.merge_fields.desc"),
 		toggle: {
 			value: plugin.settings.views.side.tree.merge_fields,
 			cb: async (value) => {
@@ -134,8 +133,8 @@ export const _add_settings_tree_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Lock view",
-		desc: "Lock the tree view to the current file",
+		name: t("settings.tree.lock_view.name"),
+		desc: t("settings.tree.lock_view.desc"),
 		toggle: {
 			value: plugin.settings.views.side.tree.lock_view,
 			cb: async (value) => {
@@ -147,8 +146,8 @@ export const _add_settings_tree_view = (
 	});
 
 	new_setting(containerEl, {
-		name: "Lock path",
-		desc: "Path to lock the tree view to (overrides current file)",
+		name: t("settings.tree.lock_path.name"),
+		desc: t("settings.tree.lock_path.desc"),
 		input: {
 			value: plugin.settings.views.side.tree.lock_path,
 			cb: async (value) => {

@@ -3,6 +3,7 @@ import { EXPLICIT_EDGE_SOURCES } from "src/const/graph";
 import { META_ALIAS } from "src/const/metadata_fields";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
+import { append_all } from "src/utils/arrays";
 import { Timer } from "src/utils/timer";
 import { is_valid_transitive_rule } from "src/utils/transitive_rules";
 import {
@@ -99,8 +100,8 @@ export const rebuild_graph = async (plugin: BreadcrumbsPlugin) => {
 
 	const edges: GCEdgeData[] = [];
 	for (const { results } of explicit_edge_results) {
-		nodes.push(...results.nodes);
-		edges.push(...results.edges);
+		append_all(nodes, results.nodes);
+		append_all(edges, results.edges);
 	}
 
 	// Self-is-sibling: for each configured field, inject a self-loop implied

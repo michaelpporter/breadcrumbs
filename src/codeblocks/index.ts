@@ -1,4 +1,5 @@
 import { parseYaml } from "obsidian";
+import { t } from "src/i18n";
 import type { BreadcrumbsError } from "src/interfaces/graph";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
@@ -29,8 +30,7 @@ function parse_source(
 		errors.push({
 			path: "yaml",
 			code: "invalid_yaml",
-			message:
-				"Invalid codeblock YAML. Check the console for more information (press `Ctrl + Shift + I` to open the console).",
+			message: t("codeblock.error.yaml"),
 		});
 
 		return { parsed: null, errors };
@@ -72,7 +72,10 @@ function parse_source(
 		errors.push({
 			path: "yaml",
 			code: "invalid_yaml",
-			message: `The following is not a valid codeblock field: \`${invalid_fields[0]}\`. Valid options are: ${quote_join(CodeblockSchema.FIELDS, "`", ", or ")}`,
+			message: t("codeblock.error.invalid_field", {
+				field: invalid_fields[0],
+				options: quote_join(CodeblockSchema.FIELDS, "`", ", or "),
+			}),
 		});
 	}
 
@@ -105,7 +108,9 @@ function postprocess_options(
 			errors.push({
 				path: "start-note",
 				code: "invalid_field_value",
-				message: `Could not find note \`${normalized}\` in your vault. Try a different path.`,
+				message: t("codeblock.error.note_not_found", {
+					path: normalized,
+				}),
 			});
 		}
 	}
@@ -127,7 +132,9 @@ function postprocess_options(
 			errors.push({
 				path: "from",
 				code: "invalid_field_value",
-				message: `Input \`${parsed.from}\` is not a valid query. Supported: \`#tag\`, \`"folder"\`, \`[[link]]\`, and \`AND\`/\`OR\`/\`NOT\` combinations.`,
+				message: t("codeblock.error.invalid_query", {
+					query: parsed.from,
+				}),
 			});
 		}
 	}

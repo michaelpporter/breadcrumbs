@@ -1,11 +1,15 @@
+import { t } from "src/i18n";
 import { z } from "zod";
 import { quote_join } from "./strings";
 
 export type Literal = string | number | boolean;
 
 function not_string_msg(field: string, received: unknown) {
-	return `Expected a string (text), but got: \`${received}\` (${typeof received}). _Try wrapping the value in quotes._
-**Example**: \`${field}: "${received}"\``;
+	return t("codeblock.schema.not_string", {
+		field,
+		received,
+		type: typeof received,
+	});
 }
 
 function invalid_enum_msg(
@@ -13,8 +17,12 @@ function invalid_enum_msg(
 	options: Literal[] | readonly Literal[],
 	received: unknown,
 ) {
-	return `Expected one of the following options: ${quote_join(options, "`", ", or ")}, but got: \`${received}\`.
-**Example**: \`${field}: ${options[0]}\``;
+	return t("codeblock.schema.invalid_enum", {
+		field,
+		options: quote_join(options, "`", ", or "),
+		received,
+		first: options[0],
+	});
 }
 
 function not_array_msg(
@@ -22,8 +30,12 @@ function not_array_msg(
 	options: Literal[] | readonly Literal[],
 	received: unknown,
 ) {
-	return `This field is now expected to be a YAML list (array), but got: \`${received}\` (${typeof received}). _Try wrapping it in square brackets._
-**Example**: \`${field}: [${options.slice(0, 2).join(", ")}]\`, or possibly: \`${field}: [${received}]\``;
+	return t("codeblock.schema.not_array", {
+		field,
+		first_two: options.slice(0, 2).join(", "),
+		received,
+		type: typeof received,
+	});
 }
 
 function dynamic_enum_schema(

@@ -1,4 +1,5 @@
 import { Setting } from "obsidian";
+import { t } from "src/i18n";
 import type { ShowNodeOptions } from "src/interfaces/settings";
 import type BreadcrumbsPlugin from "src/main";
 
@@ -16,15 +17,15 @@ export const _add_settings_show_node_options = (
 	const show_node_options = cb.get();
 
 	const setting = new Setting(containerEl)
-		.setName("Note display options")
-		.setDesc("How to display note links");
+		.setName(t("settings.show_node.name"))
+		.setDesc(t("settings.show_node.desc"));
 
 	setting.controlEl.addClasses(["flex", "flex-wrap", "gap-2"]);
 
 	setting.addToggle((toggle) => {
-		toggle.toggleEl.before("Folder");
+		toggle.toggleEl.before(t("settings.show_node.folder"));
 		toggle
-			.setTooltip("Folder path")
+			.setTooltip(t("settings.show_node.folder_tooltip"))
 			.setValue(show_node_options.folder)
 			.onChange(async (value) => {
 				show_node_options.folder = value;
@@ -38,9 +39,9 @@ export const _add_settings_show_node_options = (
 	});
 
 	setting.addToggle((toggle) => {
-		toggle.toggleEl.before("Extension");
+		toggle.toggleEl.before(t("settings.show_node.ext"));
 		toggle
-			.setTooltip("File extension")
+			.setTooltip(t("settings.show_node.ext_tooltip"))
 			.setValue(show_node_options.ext)
 			.onChange(async (value) => {
 				show_node_options.ext = value;
@@ -54,9 +55,9 @@ export const _add_settings_show_node_options = (
 	});
 
 	setting.addToggle((toggle) => {
-		toggle.toggleEl.before("Alias");
+		toggle.toggleEl.before(t("settings.show_node.alias"));
 		toggle
-			.setTooltip("Alias (first alias, if available)")
+			.setTooltip(t("settings.show_node.alias_tooltip"))
 			.setValue(show_node_options.alias)
 			.onChange(async (value) => {
 				show_node_options.alias = value;

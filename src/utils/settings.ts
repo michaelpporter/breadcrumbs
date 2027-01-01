@@ -19,11 +19,15 @@ export function new_setting<
 		};
 		select: {
 			options: SO[] | readonly SO[] | Record<string, SO>;
+			/** Optional display labels keyed by stored option value. */
+			labels?: Partial<Record<string, string>>;
 			value: SO;
 			cb: (value: SO) => void | Promise<void>;
 		};
 		checklist: {
 			options: CL;
+			/** Optional display labels keyed by option key. */
+			labels?: Partial<Record<string, string>>;
 			cb: (value: CL) => void | Promise<void>;
 		};
 	}>,
@@ -51,7 +55,7 @@ export function new_setting<
 		});
 	} else if (config.select) {
 		setting.addDropdown((dropdown) => {
-			const options = Array.isArray(config.select!.options)
+			const raw_options = Array.isArray(config.select!.options)
 				? config.select!.options.reduce(
 						(acc, option) => {
 							acc[option] = option;
@@ -60,6 +64,16 @@ export function new_setting<
 						{} as Record<string, SO>,
 					)
 				: (config.select!.options as Record<string, SO>);
+
+			const labels = config.select!.labels;
+			const options = labels
+				? Object.fromEntries(
+						Object.entries(raw_options).map(([value, label]) => [
+							value,
+							labels[value] ?? label,
+						]),
+					)
+				: raw_options;
 
 			dropdown
 				.addOptions(options)
@@ -85,7 +99,7 @@ export function new_setting<
 
 			checklist_el
 				.createEl("label", {
-					text: key,
+					text: config.checklist!.labels?.[key] ?? key,
 					cls: "bc:flex bc:items-center bc:gap-1.5 bc:grow",
 				})
 				.createEl("input", { attr }, (el) => {

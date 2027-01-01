@@ -11,6 +11,7 @@ import ShowAttributesSettingItem from "src/components/settings/ShowAttributesSet
 import type { EdgeSortId } from "src/const/graph";
 import { LINK_KINDS } from "src/const/links";
 import type { EdgeAttribute } from "src/graph/utils";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { _add_settings_show_node_options } from "src/settings/ShowNodeOptions";
 import { active_file_store } from "src/stores/active_file";
@@ -40,7 +41,7 @@ export class CreateListIndexModal extends Modal {
 		const { contentEl, plugin } = this;
 
 		contentEl.createEl("h2", {
-			text: "Create list index",
+			text: t("modal.list_index.title"),
 		});
 
 		mount(FieldGroupLabelsSettingItem, {
@@ -62,18 +63,23 @@ export class CreateListIndexModal extends Modal {
 		});
 
 		new_setting(contentEl, {
-			name: "Link Kind",
-			desc: "Format to use for links",
+			name: t("settings.list_index.link_kind.name"),
+			desc: t("settings.list_index.link_kind.desc"),
 			select: {
 				options: LINK_KINDS,
+				labels: {
+					none: t("settings.list_index.link_kind.none"),
+					wiki: t("settings.list_index.link_kind.wiki"),
+					markdown: t("settings.list_index.link_kind.markdown"),
+				},
 				value: this.options.link_kind,
 				cb: (value) => void (this.options.link_kind = value),
 			},
 		});
 
 		new_setting(contentEl, {
-			name: "Indent",
-			desc: "Indentation to use for each level",
+			name: t("settings.list_index.indent.name"),
+			desc: t("settings.list_index.indent.desc"),
 			input: {
 				value: this.options.indent,
 				cb: (value) => void (this.options.indent = value),
@@ -112,7 +118,7 @@ export class CreateListIndexModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) =>
 			btn
-				.setButtonText("Build & copy to clipboard")
+				.setButtonText(t("modal.list_index.submit"))
 				.setCta()
 				.onClick(async () => {
 					let hit_limit = false;
@@ -139,12 +145,14 @@ export class CreateListIndexModal extends Modal {
 
 						new Notice(
 							hit_limit
-								? `List index copied to clipboard, but it may be incomplete: it reached the limit of ${LIST_INDEX_MAX_COUNT.toLocaleString()} items. Try building it from a note lower down.`
-								: "List index copied to clipboard",
+								? t("notices.list_index_limit", {
+										limit: LIST_INDEX_MAX_COUNT.toLocaleString(),
+									})
+								: t("notices.list_index_copied"),
 							hit_limit ? 10_000 : undefined,
 						);
 					} else {
-						new Notice("No list items to copy");
+						new Notice(t("notices.list_index_empty"));
 					}
 
 					this.close();

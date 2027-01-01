@@ -1,4 +1,5 @@
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { resolve_field_group_labels } from "src/utils/edge_fields";
 import { new_setting } from "src/utils/settings";
@@ -32,8 +33,8 @@ export const _add_settings_create_canvas = (
 	});
 
 	new_setting(contentEl, {
-		name: "Depth",
-		desc: "How many edges to follow out from the active note",
+		name: t("settings.canvas.depth.name"),
+		desc: t("settings.canvas.depth.desc"),
 		input: {
 			value: String(options.depth),
 			cb: async (value) => {
@@ -47,10 +48,14 @@ export const _add_settings_create_canvas = (
 	});
 
 	new_setting(contentEl, {
-		name: "Direction",
-		desc: "How depth is laid out on the canvas",
+		name: t("settings.canvas.direction.name"),
+		desc: t("settings.canvas.direction.desc"),
 		select: {
 			options: { LR: "Left → right", TB: "Top → bottom" },
+			labels: {
+				LR: t("settings.canvas.direction.lr"),
+				TB: t("settings.canvas.direction.tb"),
+			},
 			value: options.direction,
 			cb: async (value) => {
 				options.direction = value as "LR" | "TB";
@@ -60,8 +65,8 @@ export const _add_settings_create_canvas = (
 	});
 
 	new_setting(contentEl, {
-		name: "Semantic edge anchors",
-		desc: "Anchor edges by field group (ups top, downs bottom, nexts right, prevs/sames left) instead of by direction. Best when you rearrange the cards by hand. Uses the default ups/downs/sames/nexts/prevs groups; other fields keep the direction default.",
+		name: t("settings.canvas.semantic.name"),
+		desc: t("settings.canvas.semantic.desc"),
 		toggle: {
 			value: options.semantic_sides,
 			cb: async (value) => {
@@ -72,8 +77,8 @@ export const _add_settings_create_canvas = (
 	});
 
 	new_setting(contentEl, {
-		name: "Target path template",
-		desc: "Where to write the canvas. You don't need to add the .canvas extension.",
+		name: t("settings.canvas.target_path.name"),
+		desc: t("settings.canvas.target_path.desc"),
 		input: {
 			value: options.target_path_template,
 			cb: async (value) => {

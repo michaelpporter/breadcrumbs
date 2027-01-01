@@ -1,4 +1,5 @@
 import { Notice, normalizePath } from "obsidian";
+import { t } from "src/i18n";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
 import type {
@@ -74,62 +75,67 @@ export const render_edge_audit_report = (
 	const stamp = `${generated_at.getFullYear()}-${p(generated_at.getMonth() + 1)}-${p(generated_at.getDate())} ${p(generated_at.getHours())}:${p(generated_at.getMinutes())}`;
 
 	const lines: string[] = [
-		"# Breadcrumbs edge audit",
+		t("audit.heading"),
 		"",
-		`> [!info] Generated ${stamp}. This is a read-only report — nothing in your vault was changed. Re-run **Breadcrumbs: Generate edge audit report** to refresh.`,
+		t("audit.generated", { stamp }),
 		"",
-		"| Check | Count |",
+		`| ${t("audit.table.check")} | ${t("audit.table.count")} |`,
 		"| --- | --- |",
-		`| Unused fields | ${unused_fields.length} |`,
-		`| Implied-only fields | ${implied_only_fields.length} |`,
-		`| Mergeable field groups | ${mergeable_groups.length} |`,
-		`| Orphan notes | ${orphan_notes.length} |`,
-		`| Dangling edges | ${dangling_edges.length} |`,
+		`| ${t("audit.check.unused")} | ${unused_fields.length} |`,
+		`| ${t("audit.check.implied_only")} | ${implied_only_fields.length} |`,
+		`| ${t("audit.check.mergeable")} | ${mergeable_groups.length} |`,
+		`| ${t("audit.check.orphans")} | ${orphan_notes.length} |`,
+		`| ${t("audit.check.dangling")} | ${dangling_edges.length} |`,
 		"",
 		section(
-			"Unused fields",
-			"Edge fields defined in settings that produce no edges in the graph.",
+			t("audit.check.unused"),
+			t("audit.section.unused.blurb"),
 			unused_fields.length
 				? unused_fields.map((f) => `- \`${f}\``)
-				: ["None — every defined field is in use."],
+				: [t("audit.section.unused.empty")],
 		),
 		"",
 		section(
-			"Implied-only fields",
-			"Fields that only ever appear as implied edges — never produced explicitly.",
+			t("audit.check.implied_only"),
+			t("audit.section.implied_only.blurb"),
 			implied_only_fields.length
 				? implied_only_fields.map((f) => `- \`${f}\``)
-				: ["None."],
+				: [t("audit.section.implied_only.empty")],
 		),
 		"",
 		section(
-			"Mergeable fields",
-			"Fields whose explicit edges are identical (same source → target). Consider merging them — applied manually.",
+			t("audit.check.mergeable"),
+			t("audit.section.mergeable.blurb"),
 			mergeable_groups.length
-				? mergeable_groups.map(
-						(g) =>
-							`- ${g.fields.map((f) => `\`${f}\``).join(", ")} — ${g.edge_count} identical edge${g.edge_count === 1 ? "" : "s"}`,
+				? mergeable_groups.map((g) =>
+						t("audit.section.mergeable.item", {
+							fields: g.fields
+								.map((f) => `\`${f}\``)
+								.join(", "),
+							count: g.edge_count,
+							s: g.edge_count === 1 ? "" : "s",
+						}),
 					)
-				: ["None — no two fields share an identical edge set."],
+				: [t("audit.section.mergeable.empty")],
 		),
 		"",
 		section(
-			"Orphan notes",
-			"Notes with no breadcrumb edges in or out.",
+			t("audit.check.orphans"),
+			t("audit.section.orphans.blurb"),
 			orphan_notes.length
 				? orphan_notes.map((p) => `- ${link(p)}`)
-				: ["None — every note is in the breadcrumb structure."],
+				: [t("audit.section.orphans.empty")],
 		),
 		"",
 		section(
-			"Dangling edges",
-			"Edges pointing at notes that don't exist in the vault.",
+			t("audit.check.dangling"),
+			t("audit.section.dangling.blurb"),
 			dangling_edges.length
 				? dangling_edges.map(
 						(e) =>
 							`- ${link(e.source)} —\`${e.field}\`→ ${link(e.target)}`,
 					)
-				: ["None — every edge target exists."],
+				: [t("audit.section.dangling.empty")],
 		),
 		"",
 	];
@@ -164,11 +170,14 @@ export const generate_edge_audit_report = async (plugin: BreadcrumbsPlugin) => {
 
 		await plugin.app.workspace.getLeaf(false).openFile(file);
 
-		new Notice(`Edge audit written to "${report_path}"`);
+		new Notice(t("notices.edge_audit_written", { path: report_path }));
 	} catch (error) {
 		log.error("generate-edge-audit-report >", error);
 		new Notice(
-			`Failed to write edge audit to "${report_path}". ${error instanceof Error ? error.message : error}`,
+			t("notices.edge_audit_failed", {
+				path: report_path,
+				error: error instanceof Error ? error.message : error,
+			}),
 		);
 	}
 };

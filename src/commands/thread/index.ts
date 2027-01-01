@@ -1,5 +1,6 @@
 import type { TFile } from "obsidian";
 import { MarkdownView, Notice } from "obsidian";
+import { t } from "src/i18n";
 import type { BreadcrumbsSettings } from "src/interfaces/settings";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
@@ -18,9 +19,9 @@ export async function thread(
 	options: BreadcrumbsSettings["commands"]["thread"]["default_options"],
 ) {
 	const active_view = plugin.app.workspace.getActiveViewOfType(MarkdownView);
-	if (!active_view) return new Notice("No active Markdown view");
+	if (!active_view) return new Notice(t("notices.no_markdown_view"));
 	const source_file = active_view.file;
-	if (!source_file) return new Notice("No active file");
+	if (!source_file) return new Notice(t("notices.no_active_file"));
 
 	// Resolve the target path template
 	const template_data = {
@@ -47,7 +48,10 @@ export async function thread(
 	try {
 		target_file = await plugin.app.vault.create(target_path, "");
 	} catch (error) {
-		const msg = `Error creating file "${target_path}". ${error instanceof Error ? error.message : error}`;
+		const msg = t("notices.thread_create_error", {
+			path: target_path,
+			error: error instanceof Error ? error.message : error,
+		});
 
 		new Notice(msg);
 		log.error("thread > create file error", msg);

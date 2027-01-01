@@ -1,5 +1,6 @@
 import type { App } from "obsidian";
 import { Notice, TFile } from "obsidian";
+import { t } from "src/i18n";
 import { log } from "src/logger";
 import { Links } from "./links";
 import { Paths } from "./paths";
@@ -106,6 +107,6 @@ export const copy_to_clipboard = async (
 	await navigator.clipboard.writeText(text);
 
 	if (resolved.notify) {
-		new Notice("Copied to clipboard.");
+		new Notice(t("notices.copied_to_clipboard"));
 	}
 };

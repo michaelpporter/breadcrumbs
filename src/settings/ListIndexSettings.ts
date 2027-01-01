@@ -4,6 +4,7 @@ import ShowAttributesSettingItem from "src/components/settings/ShowAttributesSet
 import type { EdgeSortId } from "src/const/graph";
 import { LINK_KINDS } from "src/const/links";
 import type { EdgeAttribute } from "src/graph/utils";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { resolve_field_group_labels } from "src/utils/edge_fields";
 import { new_setting } from "src/utils/settings";
@@ -41,10 +42,15 @@ export const _add_settings_list_index = (
 	});
 
 	new_setting(contentEl, {
-		name: "Link kind",
-		desc: "Format to use for links",
+		name: t("settings.list_index.link_kind.name"),
+		desc: t("settings.list_index.link_kind.desc"),
 		select: {
 			options: LINK_KINDS,
+			labels: {
+				none: t("settings.list_index.link_kind.none"),
+				wiki: t("settings.list_index.link_kind.wiki"),
+				markdown: t("settings.list_index.link_kind.markdown"),
+			},
 			value: settings.commands.list_index.default_options.link_kind,
 			cb: async (value) => {
 				settings.commands.list_index.default_options.link_kind = value;
@@ -55,8 +61,8 @@ export const _add_settings_list_index = (
 	});
 
 	new_setting(contentEl, {
-		name: "Indent",
-		desc: "Indentation to use for each level",
+		name: t("settings.list_index.indent.name"),
+		desc: t("settings.list_index.indent.desc"),
 		input: {
 			value: settings.commands.list_index.default_options.indent,
 			cb: async (value) => {

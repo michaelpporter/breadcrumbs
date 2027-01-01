@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { EdgeAttribute } from "src/graph/utils";
+	import { t } from "src/i18n";
 	import { effect_counter } from "src/utils/perf";
 	import ShowAttributesSelectorMenu from "../selector/ShowAttributesSelectorMenu.svelte";
 	import SettingItem from "./SettingItem.svelte";
@@ -29,8 +30,8 @@
 </script>
 
 <SettingItem
-	name="Show Attributes"
-	description="Select the edge attributes to show."
+	name={t("settings.item.show_attributes.name")}
+	description={t("settings.item.show_attributes.desc")}
 >
 	<ShowAttributesSelectorMenu {exclude_attributes} bind:show_attributes />
 </SettingItem>

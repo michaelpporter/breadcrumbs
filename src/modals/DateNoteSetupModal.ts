@@ -1,16 +1,10 @@
 import { Modal, Notice, Setting } from "obsidian";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 
 type PeriodKind = "week" | "month" | "quarter" | "year";
 
 const PERIODS: PeriodKind[] = ["week", "month", "quarter", "year"];
-
-const PERIOD_LABEL: Record<PeriodKind, string> = {
-	week: "Week",
-	month: "Month",
-	quarter: "Quarter",
-	year: "Year",
-};
 
 type WeekStart = "monday" | "sunday";
 
@@ -54,64 +48,66 @@ export class DateNoteSetupModal extends Modal {
 			const warning = contentEl.createDiv({
 				cls: "bc-date-note-setup-warning",
 			});
-			warning.createEl("strong", { text: "Warning: " });
-			warning.appendText(
-				"Date notes are already configured. This may overwrite your current settings.",
-			);
+			warning.createEl("strong", {
+				text: t("modal.date_setup.warning_heading"),
+			});
+			warning.appendText(t("modal.date_setup.warning"));
 		}
 
-		contentEl.createEl("h2", { text: "Set up date notes" });
+		contentEl.createEl("h2", { text: t("modal.date_setup.title") });
 		contentEl.createEl("p", {
-			text: "Configure date note edge sources and transitive hierarchy rules.",
+			text: t("modal.date_setup.desc"),
 		});
 
-		new Setting(contentEl).setHeading().setName("Daily notes");
+		new Setting(contentEl)
+			.setHeading()
+			.setName(t("modal.date_setup.daily_notes"));
 
 		new Setting(contentEl)
-			.setName("Enabled")
-			.setDesc(
-				"Link daily notes sequentially and to their parent period notes",
-			)
+			.setName(t("settings.common.enabled.name"))
+			.setDesc(t("modal.date_setup.daily_enabled.desc"))
 			.addToggle((t) =>
 				t.setValue(this.daily_enabled).onChange((v) => {
 					this.daily_enabled = v;
 				}),
 			);
 
-		new Setting(contentEl).setHeading().setName("Period notes");
+		new Setting(contentEl)
+			.setHeading()
+			.setName(t("settings.date.period_notes.heading"));
 
 		for (const kind of PERIODS) {
-			new Setting(contentEl).setName(PERIOD_LABEL[kind]).addToggle((t) =>
-				t.setValue(this.periods[kind]).onChange((v) => {
-					this.periods[kind] = v;
-				}),
-			);
+			new Setting(contentEl)
+				.setName(t(`period.${kind}`))
+				.addToggle((t) =>
+					t.setValue(this.periods[kind]).onChange((v) => {
+						this.periods[kind] = v;
+					}),
+				);
 		}
 
-		new Setting(contentEl).setHeading().setName("Field names");
+		new Setting(contentEl)
+			.setHeading()
+			.setName(t("modal.date_setup.field_names"));
 
 		new Setting(contentEl)
-			.setName("Period-specific fields")
-			.setDesc(
-				"Use next_week/prev_week, next_month/prev_month and so on instead of generic next/prev. Fields are created automatically.",
-			)
+			.setName(t("modal.date_setup.period_specific.name"))
+			.setDesc(t("modal.date_setup.period_specific.desc"))
 			.addToggle((t) =>
 				t.setValue(this.period_specific).onChange((v) => {
 					this.period_specific = v;
 				}),
 			);
 
-		new Setting(contentEl).setHeading().setName("Week");
+		new Setting(contentEl).setHeading().setName(t("modal.date_setup.week"));
 
 		new Setting(contentEl)
-			.setName("Week starts on")
-			.setDesc(
-				"Monday uses ISO week numbering. Sunday shifts Sundays into the following week so they match US-style week files.",
-			)
+			.setName(t("settings.date.week_start.name"))
+			.setDesc(t("modal.date_setup.week_start.desc"))
 			.addDropdown((d) =>
 				d
-					.addOption("monday", "Monday (ISO)")
-					.addOption("sunday", "Sunday (US)")
+					.addOption("monday", t("settings.date.week_start.monday"))
+					.addOption("sunday", t("settings.date.week_start.sunday"))
 					.setValue(this.week_start)
 					.onChange((v) => {
 						this.week_start = v as WeekStart;
@@ -121,7 +117,7 @@ export class DateNoteSetupModal extends Modal {
 		new Setting(contentEl)
 			.addButton((btn) =>
 				btn
-					.setButtonText("Set up")
+					.setButtonText(t("modal.date_setup.submit"))
 					.setCta()
 					.onClick(async () => {
 						await this.apply();
@@ -129,7 +125,9 @@ export class DateNoteSetupModal extends Modal {
 					}),
 			)
 			.addButton((btn) =>
-				btn.setButtonText("Cancel").onClick(() => this.close()),
+				btn
+					.setButtonText(t("common.cancel"))
+					.onClick(() => this.close()),
 			);
 	}
 
@@ -244,6 +242,6 @@ export class DateNoteSetupModal extends Modal {
 		}
 
 		await Promise.all([plugin.saveSettings(), plugin.rebuildGraph()]);
-		new Notice("Date notes configured");
+		new Notice(t("notices.date_configured"));
 	}
 }

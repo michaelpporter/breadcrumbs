@@ -1,3 +1,4 @@
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 import { redraw_page_views } from "src/views/page";
@@ -7,8 +8,8 @@ export const _add_settings_page_views = (
 	container_el: HTMLElement,
 ) => {
 	new_setting(container_el, {
-		name: "Sticky",
-		desc: "Keep the page views pinned to the top of the note as you scroll",
+		name: t("settings.page.sticky.name"),
+		desc: t("settings.page.sticky.desc"),
 		toggle: {
 			value: plugin.settings.views.page.all.sticky,
 			cb: async (value) => {

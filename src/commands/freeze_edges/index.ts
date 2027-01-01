@@ -1,5 +1,6 @@
 import type { TFolder } from "obsidian";
 import { TFile, Vault, Notice } from "obsidian";
+import { t } from "src/i18n";
 import type { BreadcrumbsSettings } from "src/interfaces/settings";
 import type BreadcrumbsPlugin from "src/main";
 import { drop_crumbs } from "src/utils/drop_crumb";
@@ -27,7 +28,7 @@ export async function freeze_edges_in_folder(
 	folder: TFolder,
 ): Promise<void> {
 	const promises: Promise<void>[] = [];
-	new Notice("Freezing implied edges in the selected folder.");
+	new Notice(t("notices.freeze_folder_start"));
 	Vault.recurseChildren(folder, (child) => {
 		if (child instanceof TFile) {
 			const p = freeze_implied_edges_to_note(
@@ -39,5 +40,5 @@ export async function freeze_edges_in_folder(
 		}
 	});
 	await Promise.all(promises);
-	new Notice("Finished freezing implied edges in folder.");
+	new Notice(t("notices.freeze_folder_done"));
 }
