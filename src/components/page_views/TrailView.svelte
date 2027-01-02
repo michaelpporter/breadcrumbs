@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type BreadcrumbsPlugin from "src/main";
 	import { resolve_field_group_labels } from "src/utils/edge_fields";
 	import MergeFieldsButton from "../button/MergeFieldsButton.svelte";
@@ -99,14 +100,14 @@
 				: 'bc:hidden'}"
 		>
 			<select class="dropdown" bind:value={settings.format}>
-				{#each ["grid", "path"] as format}
-					<option value={format}> {format} </option>
+				{#each [{ value: "grid", label: t("settings.trail.format.grid") }, { value: "path", label: t("settings.trail.format.path") }] as option}
+					<option value={option.value}>{option.label}</option>
 				{/each}
 			</select>
 
 			<select class="dropdown" bind:value={settings.selection}>
-				{#each ["all", "shortest", "longest"] as s}
-					<option value={s}> {s} </option>
+				{#each [{ value: "all", label: t("settings.trail.selection.all") }, { value: "shortest", label: t("settings.trail.selection.shortest") }, { value: "longest", label: t("settings.trail.selection.longest") }] as option}
+					<option value={option.value}>{option.label}</option>
 				{/each}
 			</select>
 
@@ -115,7 +116,7 @@
 			<div class="bc:flex bc:items-center bc:gap-1">
 				<button
 					class="bc:aspect-square bc:text-lg"
-					aria-label="Decrease max depth"
+					aria-label={t("components.trail_view.decrease_depth")}
 					disabled={depth <= 1}
 					onclick={() => (depth = Math.max(1, depth - 1))}
 				>
@@ -125,16 +126,18 @@
 				<span
 					class="bc:font-mono"
 					aria-label={data.hit_depth_limit
-						? "Some paths have been truncated"
+						? t("components.trail_view.truncated")
 						: ""}
 				>
 					{depth}/{MAX_DEPTH}
-					{data.hit_depth_limit ? " (truncated)" : ""}
+					{data.hit_depth_limit
+						? t("components.trail_view.truncated_suffix")
+						: ""}
 				</span>
 
 				<button
 					class="bc:aspect-square bc:text-lg"
-					aria-label="Increase max depth"
+					aria-label={t("components.trail_view.increase_depth")}
 					disabled={depth >= MAX_DEPTH}
 					onclick={() => (depth = Math.min(MAX_DEPTH, depth + 1))}
 				>

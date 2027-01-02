@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type BreadcrumbsPlugin from "src/main";
 	import { active_file_store } from "src/stores/active_file";
 	import {
@@ -192,7 +193,7 @@
 			<!-- svelte-ignore a11y_autofocus -->
 			<input
 				type="search"
-				placeholder="Search notes..."
+				placeholder={t("components.tree_view.search_placeholder")}
 				autofocus
 				bind:value={search_query}
 				onkeydown={(e) => {
@@ -239,7 +240,9 @@
 				{/each}
 			</div>
 		{:else}
-			<p class="search-empty-state">No outgoings edges</p>
+			<p class="search-empty-state">
+				{t("components.matrix_view.no_outgoing")}
+			</p>
 		{/if}
 	{/key}
 </div>

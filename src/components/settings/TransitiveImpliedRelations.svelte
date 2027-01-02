@@ -8,6 +8,7 @@
 	} from "lucide-svelte";
 	import { Menu, Notice } from "obsidian";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import type {
 		BreadcrumbsSettings,
 		EdgeField,
@@ -72,7 +73,9 @@
 		save: async () => {
 			for (const { close_field } of transitives) {
 				if (!close_field) {
-					return new Notice("Closing field cannot be empty.");
+					return new Notice(
+						t("settings.transitive.notice.closing_empty"),
+					);
 				}
 			}
 
@@ -104,7 +107,9 @@
 
 		add_bulk: () => {
 			const value = bulk_str.trim();
-			if (!value) return new Notice("No rules to parse.");
+			if (!value) {
+				return new Notice(t("settings.transitive.notice.no_rules"));
+			}
 
 			const lines = split_and_trim(value, "\n").filter(Boolean);
 
@@ -117,7 +122,7 @@
 
 			if (parsed.length !== lines.length) {
 				return new Notice(
-					"Some rules could not be parsed. Ensure you're using the correct syntax of `[field-one, field-two] -> close-field`, with each rule of a new line.",
+					t("settings.transitive.notice.bulk_syntax"),
 				);
 			}
 
@@ -138,7 +143,7 @@
 				);
 
 				return new Notice(
-					"Some rules could not be parsed. Check the logs for more information.",
+					t("settings.transitive.notice.bulk_logs"),
 				);
 			}
 
@@ -148,7 +153,11 @@
 				}
 			});
 
-			new Notice(`Bulk added ${validated.length} rules ✅`);
+			new Notice(
+				t("settings.transitive.notice.bulk_added", {
+					count: validated.length,
+				}),
+			);
 
 			autosave();
 		},
@@ -156,7 +165,9 @@
 		copy_transitive: (i: number) => {
 			const new_length = transitives.push({
 				...transitives[i],
-				name: `${get_transitive_rule_name(transitives[i])} (copy)`,
+				name: t("settings.transitive.copy_name", {
+					name: get_transitive_rule_name(transitives[i]),
+				}),
 			});
 
 			opens[new_length - 1] = true;
@@ -235,7 +246,7 @@
 
 			menu.addItem((item) =>
 				item
-					.setTitle("Remove Field")
+					.setTitle(t("settings.edge_fields.remove_field"))
 					.setIcon("x")
 					.onClick(() => actions.remove_chain_field(rule_i, attr_i)),
 			);
@@ -250,34 +261,31 @@
 	bind:this={root_el}
 >
 	<p>
-		Transitive implied relations represent <em>chains</em> of your
-		Breadcrumbs fields that collapse into a single field. For example, if
-		you have the fields: "spouse", "sibling", and "sibling-in-law", you can
-		add the transitive chain
+		{t("settings.transitive.intro")}
 		<code>
 			{stringify_transitive_relation({
 				close_reversed: false,
 				close_field: "sibling-in-law",
 				chain: [{ field: "spouse" }, { field: "sibling" }],
 			})}
-		</code>. In other words, your spouse's sibling is your sibling-in-law.
+		</code>{t("settings.transitive.example_note")}
 	</p>
 
 	<div class="bc:my-2 bc:flex bc:items-center bc:gap-2">
 		<button class="bc:flex bc:items-center bc:gap-1" onclick={actions.save}>
 			<SaveIcon size={ICON_SIZE} />
-			Save
+			{t("common.save")}
 		</button>
 
 		<div class="bc:flex bc:gap-1">
 			<input
 				type="text"
-				placeholder="Filter Rules by Name"
+				placeholder={t("settings.transitive.filter_rules")}
 				bind:value={filter}
 			/>
 			<button
 				class="bc:w-8"
-				aria-label="Clear Filter"
+				aria-label={t("settings.edge_fields.clear_filter")}
 				disabled={filter === ""}
 				onclick={() => (filter = "")}
 			>
@@ -288,7 +296,7 @@
 		{#if transitives.length > 3}
 			<button
 				class="bc:w-10"
-				aria-label="Jump to bottom"
+				aria-label={t("settings.edge_fields.jump_to_bottom")}
 				onclick={() => actions.scroll_to(transitives.length - 1)}
 			>
 				<ArrowDown size={ICON_SIZE} />
@@ -296,7 +304,7 @@
 		{/if}
 
 		{#if settings.is_dirty}
-			<span class="text-warning">Changes not applied to the graph yet</span>
+			<span class="text-warning">{t("settings.edge_fields.dirty")}</span>
 		{/if}
 	</div>
 
@@ -334,14 +342,14 @@
 						</button>
 
 						<button
-							aria-label="Copy Transitive Implied Relation"
+							aria-label={t("settings.transitive.copy_rule")}
 							onclick={() => actions.copy_transitive(rule_i)}
 						>
 							<ClipboardIcon size={ICON_SIZE} />
 						</button>
 
 						<button
-							aria-label="Delete Transitive Implied Relation"
+							aria-label={t("settings.transitive.delete_rule")}
 							onclick={() => actions.remove_transitive(rule_i)}
 						>
 							X
@@ -352,14 +360,16 @@
 				{#key rule}
 					<div class="bc:my-2 bc:flex bc:flex-col bc:gap-3 bc:px-4 bc:py-2">
 						<div class="bc:flex bc:flex-wrap bc:items-center bc:gap-3">
-							<span class="bc:font-semibold">Edge Chain:</span>
+							<span class="bc:font-semibold"
+								>{t("settings.transitive.edge_chain")}</span
+							>
 
 							{#if rule.chain.length}
 								<div class="bc:flex bc:flex-wrap bc:gap-3">
 									{#each rule.chain as attr, attr_i (attr_i + (attr.field ?? ""))}
 										<Tag
 											tag={attr.field ?? ""}
-											title="Right click for more actions."
+											title={t("settings.transitive.right_click_actions")}
 											oncontextmenu={context_menus.chain_field(
 												rule_i,
 												attr_i,
@@ -369,7 +379,7 @@
 								</div>
 							{:else}
 								<span class="search-empty-state bc:my-0">
-									No fields in the chain.
+									{t("settings.transitive.no_fields")}
 								</span>
 							{/if}
 
@@ -381,7 +391,9 @@
 						</div>
 
 						<div>
-							<span class="bc:font-semibold">Closing Field: </span>
+							<span class="bc:font-semibold"
+								>{t("settings.transitive.closing_field")}</span
+							>
 
 							<EdgeFieldSelector
 								undefine_on_change={false}
@@ -395,7 +407,9 @@
 						</div>
 
 						<div class="bc:flex bc:items-center bc:gap-2">
-							<span class="bc:font-semibold">Close Reversed: </span>
+							<span class="bc:font-semibold"
+								>{t("settings.transitive.close_reversed")}</span
+							>
 
 							<input
 								type="checkbox"
@@ -409,7 +423,9 @@
 						</div>
 
 						<div>
-							<span class="bc:font-semibold">Rounds: </span>
+							<span class="bc:font-semibold"
+								>{t("settings.transitive.rounds")}</span
+							>
 
 							<input
 								type="number"
@@ -425,13 +441,17 @@
 						</div>
 
 						<div class="bc:flex bc:flex-wrap bc:items-center bc:gap-3">
-							<span class="bc:font-semibold">Name (optional):</span>
+							<span class="bc:font-semibold"
+								>{t("settings.transitive.name")}</span
+							>
 
 							<div class="bc:flex bc:gap-1">
 								<input
 									type="text"
 									value={rule.name}
-									placeholder="Rule Name"
+									placeholder={t(
+										"settings.transitive.rule_name",
+									)}
 									onblur={(e) =>
 										actions.rename_transitive(
 											rule_i,
@@ -440,7 +460,7 @@
 								/>
 
 								<button
-									aria-label="Reset Name"
+									aria-label={t("settings.transitive.reset_name")}
 									onclick={() =>
 										actions.rename_transitive(rule_i, "")}
 								>
@@ -466,18 +486,18 @@
 			onclick={actions.add_transitive}
 		>
 			<PlusIcon size={ICON_SIZE} />
-			Add New Transitive Implied Relation
+			{t("settings.transitive.add_rule")}
 		</button>
 
 		<details>
-			<summary>Bulk Add Rules (Advanced)</summary>
+			<summary>{t("settings.transitive.bulk_title")}</summary>
 
 			<div class="bc:flex bc:flex-col bc:gap-1">
 				<p>
-					Quickly add multiple rules using the shorthand syntax: <code
-					>
+					{t("settings.transitive.bulk_intro")}<code
+						>
 						[field-one, field-two] -> close-field
-					</code>. Each rule should be on a new line.
+					</code>{t("settings.transitive.bulk_outro")}
 				</p>
 
 				<textarea
@@ -487,7 +507,7 @@
 				></textarea>
 
 				<button class="bc:w-60" onclick={actions.add_bulk}>
-					Bulk Add
+					{t("settings.transitive.bulk_add")}
 				</button>
 			</div>
 		</details>
@@ -496,21 +516,22 @@
 			class="bc:mt-4 bc:border bc:p-2"
 			style="border-radius: var(--radius-m); border: var(--modal-border-width) solid var(--background-modifier-border);"
 		>
-			<div class="bc:mb-1 bc:font-semibold">Self is sibling</div>
+			<div class="bc:mb-1 bc:font-semibold">
+				{t("settings.transitive.self_is_sibling")}
+			</div>
 			<p class="bc:text-sm bc:mb-2">
-				Notes with any outgoing edge of these fields get an implied
-				self-loop — they appear in their own sibling list.
+				{t("settings.transitive.self_is_sibling_desc")}
 			</p>
 			<div class="bc:flex bc:flex-wrap bc:items-center bc:gap-1.5">
 				{#each settings.self_is_sibling as label (label)}
 					<Tag
 						tag={label}
-						title="Right click to remove"
+						title={t("settings.transitive.right_click_remove")}
 						oncontextmenu={(e) => {
 							const menu = new Menu();
 							menu.addItem((item) =>
 								item
-									.setTitle("Remove")
+									.setTitle(t("common.remove"))
 									.setIcon("x")
 									.onClick(() => {
 										settings.self_is_sibling =
@@ -526,7 +547,7 @@
 				{/each}
 
 				<EdgeFieldSelector
-					placeholder="Add Field"
+					placeholder={t("settings.edge_fields.add_field")}
 					fields={settings.edge_fields.filter(
 						(f) => !settings.self_is_sibling.includes(f.label),
 					)}

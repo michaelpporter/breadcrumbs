@@ -1,6 +1,7 @@
 import { Menu } from "obsidian";
 import type { EdgeAttribute } from "src/graph/utils";
 import { EDGE_ATTRIBUTES } from "src/graph/utils";
+import { t } from "src/i18n";
 
 export const ShowAttributesSelectorMenu = ({
 	cb,
@@ -19,9 +20,11 @@ export const ShowAttributesSelectorMenu = ({
 	const all = possible.length === value.length;
 
 	menu.addItem((item) =>
-		item.setTitle(all ? "None" : "All").onClick(() => {
-			cb(all ? [] : possible);
-		}),
+		item
+			.setTitle(all ? t("common.none") : t("common.all"))
+			.onClick(() => {
+				cb(all ? [] : possible);
+			}),
 	);
 
 	menu.addSeparator();
@@ -31,7 +34,7 @@ export const ShowAttributesSelectorMenu = ({
 
 		menu.addItem((item) =>
 			item
-				.setTitle(attr)
+				.setTitle(t(`edge_attribute.${attr}`))
 				.setChecked(included)
 				.onClick(() => {
 					if (included) {

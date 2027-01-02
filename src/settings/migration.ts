@@ -90,7 +90,7 @@ export function migrate_old_settings(settings: BreadcrumbsSettings) {
 			);
 
 			if (existing) {
-				existing.fields.push(...fields);
+				for (const field of fields) existing.fields.push(field);
 				existing.fields = remove_duplicates(existing.fields);
 			} else {
 				settings.edge_field_groups.push({ label, fields });

@@ -1,6 +1,7 @@
 import type { TFile } from "obsidian";
 import { Notice, Setting } from "obsidian";
 import { with_traversal } from "src/graph/traversal";
+import { t } from "src/i18n";
 import type { BreadcrumbsSettings } from "src/interfaces/settings";
 import { log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
@@ -37,7 +38,7 @@ export async function export_to_canvas(
 	const source_path = source_file.path;
 
 	if (!plugin.graph.has_node(source_path)) {
-		return new Notice("The active file does not exist in the graph.");
+		return new Notice(t("notices.canvas_active_missing"));
 	}
 
 	const fields = resolve_canvas_fields(
@@ -89,15 +90,17 @@ export async function export_to_canvas(
 
 	// Conflict: let the user choose how to resolve it.
 	new GenericModal(plugin.app, (modal) => {
-		modal.titleEl.setText("Canvas already exists");
+		modal.titleEl.setText(t("modal.create_canvas.exists_title"));
 		modal.contentEl.createEl("p", {
-			text: `"${target_path}" already exists. Overwrite it, or create a new one?`,
+			text: t("modal.create_canvas.exists_desc", {
+				path: target_path,
+			}),
 		});
 
 		new Setting(modal.contentEl)
 			.addButton((btn) =>
 				btn
-					.setButtonText("Overwrite")
+					.setButtonText(t("modal.create_canvas.overwrite"))
 					.setDestructive()
 					.onClick(async () => {
 						modal.close();
@@ -109,7 +112,7 @@ export async function export_to_canvas(
 			)
 			.addButton((btn) =>
 				btn
-					.setButtonText("Create new")
+					.setButtonText(t("modal.create_canvas.create_new"))
 					.setCta()
 					.onClick(async () => {
 						modal.close();
@@ -118,7 +121,9 @@ export async function export_to_canvas(
 					}),
 			)
 			.addButton((btn) =>
-				btn.setButtonText("Cancel").onClick(() => modal.close()),
+				btn
+					.setButtonText(t("common.cancel"))
+					.onClick(() => modal.close()),
 			);
 	}).open();
 }
@@ -146,7 +151,10 @@ async function create_and_open(
 	try {
 		target_file = await plugin.app.vault.create(path, content);
 	} catch (error) {
-		const msg = `Error creating canvas "${path}". ${error instanceof Error ? error.message : error}`;
+		const msg = t("notices.canvas_create_error", {
+			path,
+			error: error instanceof Error ? error.message : error,
+		});
 		log.error("export_to_canvas > create file error", msg);
 		new Notice(msg);
 		return;

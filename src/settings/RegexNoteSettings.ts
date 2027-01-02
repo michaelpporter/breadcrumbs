@@ -1,3 +1,4 @@
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 
@@ -6,8 +7,8 @@ export const _add_settings_regex_note = (
 	containerEl: HTMLElement,
 ) => {
 	new_setting(containerEl, {
-		name: "Default field",
-		desc: "Field to use if the BC-regex-note-field is not specified",
+		name: t("settings.common.default_field.name"),
+		desc: t("settings.regex.default_field.desc"),
 		select: {
 			value: plugin.settings.explicit_edge_sources.regex_note
 				.default_field,

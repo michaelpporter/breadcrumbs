@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type { EdgeField } from "src/interfaces/settings";
 	import { effect_counter } from "src/utils/perf";
 	import SettingItem from "./SettingItem.svelte";
@@ -74,8 +75,8 @@
 </script>
 
 <SettingItem
-	name="Custom Field Order"
-	description="Use defined edge fields, then reorder with arrows or drag-and-drop."
+	name={t("settings.item.custom_field_order.name")}
+	description={t("settings.item.custom_field_order.desc")}
 >
 	<div class="BC-matrix-field-order" role="list">
 		{#each ordered_labels as label, i}
@@ -105,7 +106,10 @@
 				<div class="BC-matrix-field-order-buttons">
 					<button
 						type="button"
-						aria-label={`Move ${label} up`}
+						aria-label={t(
+							"settings.item.custom_field_order.move_up",
+							{ label },
+						)}
 						disabled={i === 0}
 						onclick={() => move(i, i - 1)}
 					>
@@ -113,7 +117,10 @@
 					</button>
 					<button
 						type="button"
-						aria-label={`Move ${label} down`}
+						aria-label={t(
+							"settings.item.custom_field_order.move_down",
+							{ label },
+						)}
 						disabled={i === ordered_labels.length - 1}
 						onclick={() => move(i, i + 1)}
 					>

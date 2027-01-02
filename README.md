@@ -1,5 +1,7 @@
 # Breadcrumbs
 
+[简体中文](./README.zh-CN.md)
+
 **Give your Obsidian vault a structure you can see and navigate.**
 
 Breadcrumbs lets you add _typed links_ to your notes — `up`/`down`, `next`/`prev`, or any relationship you define — and builds them into a directed graph. Where Obsidian's own graph only shows _that_ two notes link, Breadcrumbs shows _how_ they relate: which note is the parent, which comes next, which belongs to which. You describe the shape of your vault once, then Breadcrumbs lets you visualise and walk it.

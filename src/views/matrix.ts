@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from "obsidian";
 import { debounce, ItemView } from "obsidian";
 import MatrixComponent from "src/components/side_views/Matrix.svelte";
 import { VIEW_IDS } from "src/const/views";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { BCEvent } from "src/main";
 import { mount, unmount } from "svelte";
@@ -20,7 +21,7 @@ export class MatrixView extends ItemView {
 	}
 
 	getDisplayText() {
-		return "Matrix view";
+		return t("views.matrix.display");
 	}
 
 	icon = "blinds";

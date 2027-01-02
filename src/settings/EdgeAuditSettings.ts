@@ -1,4 +1,5 @@
 import { Setting } from "obsidian";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 
@@ -9,8 +10,8 @@ export const _add_settings_edge_audit = (
 	const { settings } = plugin;
 
 	new_setting(contentEl, {
-		name: "Report file path",
-		desc: "Where the edge audit report is written, relative to the vault root. Re-running the command overwrites this file.",
+		name: t("settings.edge_audit.report_path.name"),
+		desc: t("settings.edge_audit.report_path.desc"),
 		input: {
 			value: settings.commands.edge_audit.report_path,
 			placeholder: "Breadcrumbs Edge Audit.md",
@@ -24,10 +25,8 @@ export const _add_settings_edge_audit = (
 	});
 
 	new Setting(contentEl)
-		.setName("Ignore paths")
-		.setDesc(
-			"Notes inside these paths are left out of the audit report (orphans, dangling edges, and field checks). One folder path per line. A note is ignored if its path equals, or is inside, a listed path. This is report-only — graph edges are unaffected.",
-		)
+		.setName(t("settings.edge_audit.ignore_paths.name"))
+		.setDesc(t("settings.edge_audit.ignore_paths.desc"))
 		.addTextArea((text) => {
 			text.setPlaceholder("Templates\narchive/old").setValue(
 				settings.commands.edge_audit.ignore_paths.join("\n"),

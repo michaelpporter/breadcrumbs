@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from "src/const/settings";
 import { VIEW_IDS } from "src/const/views";
 import { rebuild_graph } from "src/graph/builders";
 import { InlineFieldCache } from "src/graph/builders/explicit/inline_field_cache";
+import { set_language_setting, t } from "src/i18n";
 import type { BreadcrumbsSettings } from "src/interfaces/settings";
 import { BreadcrumbsSettingTab } from "src/settings/SettingsTab";
 import { active_file_store } from "src/stores/active_file";
@@ -102,6 +103,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 	async onload() {
 		// Settings
 		await this.loadSettings();
+		set_language_setting(this.settings.language);
 
 		await this.backup_old_settings();
 
@@ -368,7 +370,7 @@ export default class BreadcrumbsPlugin extends Plugin {
 		if (!(file instanceof TFolder)) return;
 
 		menu.addItem((item) => {
-			item.setTitle("Freeze implied edges in folder")
+			item.setTitle(t("menus.freeze_folder"))
 				.setIcon("pin")
 				.onClick(() => freeze_edges_in_folder(this, file));
 		});
@@ -431,51 +433,65 @@ export default class BreadcrumbsPlugin extends Plugin {
 		const timer = new Timer();
 
 		const notice = this.settings.commands.rebuild_graph.notify
-			? new Notice("Rebuilding graph")
+			? new Notice(t("notices.rebuilding_graph"))
 			: null;
 
-		const rebuild_results = await rebuild_graph(this);
+		try {
+			const rebuild_results = await rebuild_graph(this);
 
-		if (
-			this.settings.commands.rebuild_graph.cache_inline_fields &&
-			this.inline_field_cache.commit()
-		) {
-			await this.app.vault.adapter.write(
-				this.inline_field_cache_path,
-				this.inline_field_cache.to_json(),
+			if (
+				this.settings.commands.rebuild_graph.cache_inline_fields &&
+				this.inline_field_cache.commit()
+			) {
+				await this.app.vault.adapter.write(
+					this.inline_field_cache_path,
+					this.inline_field_cache.to_json(),
+				);
+			}
+
+			const explicit_edge_errors = rebuild_results.explicit_edge_results
+				.filter(({ results }) => results.errors.length)
+				.reduce(
+					(acc, { source, results }) => {
+						acc[source] = results.errors;
+						return acc;
+					},
+					{} as Record<string, BreadcrumbsError[]>,
+				);
+
+			if (Object.keys(explicit_edge_errors).length) {
+				log.debug("explicit_edge_errors >", explicit_edge_errors);
+			}
+
+			notice?.setMessage(
+				[
+					t("notices.rebuilt_graph", { ms: timer.elapsed_str() }),
+
+					Object.keys(explicit_edge_errors).length
+						? t("notices.explicit_edge_errors")
+						: null,
+
+					...Object.entries(explicit_edge_errors).map(
+						([source, errors]) =>
+							t("notices.explicit_edge_error_line", {
+								source,
+								count: errors.length,
+							}),
+					),
+				]
+					.filter(Boolean)
+					.join("\n"),
+			);
+		} catch (error) {
+			log.error("_rebuild_graph >", error);
+			notice?.hide();
+			new Notice(
+				t("notices.rebuild_graph_error", {
+					message: error instanceof Error ? error.message : String(error),
+				}),
+				10_000,
 			);
 		}
-
-		const explicit_edge_errors = rebuild_results.explicit_edge_results
-			.filter(({ results }) => results.errors.length)
-			.reduce(
-				(acc, { source, results }) => {
-					acc[source] = results.errors;
-					return acc;
-				},
-				{} as Record<string, BreadcrumbsError[]>,
-			);
-
-		if (Object.keys(explicit_edge_errors).length) {
-			log.debug("explicit_edge_errors >", explicit_edge_errors);
-		}
-
-		notice?.setMessage(
-			[
-				`Rebuilt graph in ${timer.elapsed_str()}ms`,
-
-				Object.keys(explicit_edge_errors).length
-					? "\nExplicit edge errors (see console for details):"
-					: null,
-
-				...Object.entries(explicit_edge_errors).map(
-					([source, errors]) =>
-						`- ${source}: ${errors.length} errors`,
-				),
-			]
-				.filter(Boolean)
-				.join("\n"),
-		);
 	}
 
 	refreshViews() {

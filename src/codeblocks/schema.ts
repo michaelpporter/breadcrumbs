@@ -1,5 +1,6 @@
 import { SIMPLE_EDGE_SORT_FIELDS } from "src/const/graph";
 import { EDGE_ATTRIBUTES } from "src/graph/utils";
+import { t } from "src/i18n";
 import type { EdgeField, EdgeFieldGroup } from "src/interfaces/settings";
 import { remove_duplicates } from "src/utils/arrays";
 import { resolve_field_group_labels } from "src/utils/edge_fields";
@@ -176,8 +177,10 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					.array(
 						z
 							.number({
-								error: `Expected a number, but got: \`${input.depth}\` (${typeof input.depth}). _Try using a number (integer)._
-**Example**: \`depth: [0]\`, or \`depth: [0, 3]\``,
+								error: t("codeblock.schema.depth_number", {
+									depth: input.depth,
+									type: typeof input.depth,
+								}),
 							})
 							// NOTE: Doesn't do what I expect. A codeblock with no depth field gets blocked on this check...
 							// .int({
@@ -186,34 +189,46 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 							// })
 							.min(
 								0,
-								`Minimum depth cannot be less than \`0\`, but got: \`${input.depth}\` _Try using a non-negative number (greater than or equal to zero \`0\`)._
-**Example**: \`depth: [0]\`, or possibly: \`depth: [${typeof input.depth === "number" ? -1 * input.depth : input.depth}\`]`,
+								t("codeblock.schema.depth_min", {
+									depth: input.depth,
+									neg_depth:
+										typeof input.depth === "number"
+											? -1 * input.depth
+											: input.depth,
+								}),
 							),
 						{
-							error: `Expected a YAML list (array) of one or two numbers, but got: \`${input.depth}\` (${typeof input.depth}).  _Try wrapping it in square brackets._
-**Example**: \`depth: [0]\`, or \`depth: [0, 3]\`, or possibly: \`depth: [${input.depth}]\``,
+							error: t("codeblock.schema.depth_array", {
+								depth: input.depth,
+								type: typeof input.depth,
+							}),
 						},
 					)
 					.min(
 						1,
-						`At least one item is required, but got: \`[${input.depth}]\`. _Try adding a number to the list._
-**Example**: \`depth: [0]\`, or \`depth: [0, 3]\``,
+						t("codeblock.schema.depth_min_items", {
+							depth: input.depth,
+						}),
 					)
 					.max(
 						2,
 						// NOTE: I _could_ do something like:
 						//    or possibly \`depth: [${(<number[] | null>input["depth"])?.slice(0, 2).join(", ")}]\`
 						//    But even that mess isn't safe. What if it's a string or something without join?
-						`Maximum of two items allowed, but got: \`[${input.depth}]\`. _Try removing one of the numbers._
-**Example**: \`depth: [${(input.depth as number[] | null)?.[0] ?? 0}]\`, or possibly \`depth: [${(input.depth as number[] | null)?.[0] ?? 0}, 3]\``,
+						t("codeblock.schema.depth_max_items", {
+							depth: input.depth,
+							first: (input.depth as number[] | null)?.[0] ?? 0,
+						}),
 					)
 					.transform((v) => {
 						if (v.length === 1) return [v[0], Infinity];
 						else return v;
 					})
 					.refine((v) => v[0] <= v[1], {
-						error: `Minimum depth cannot be greater than maximum depth. _Try swapping the numbers._
-**Example**: \`depth: [0, 3]\`, or possibly: \`depth: [${(input.depth as number[] | null)?.[1] ?? 0}, ${(input.depth as number[] | null)?.[0] ?? 3}]\``,
+						error: t("codeblock.schema.depth_order", {
+							second: (input.depth as number[] | null)?.[1] ?? 0,
+							first: (input.depth as number[] | null)?.[0] ?? 3,
+						}),
 					})
 					.default([0, 5]),
 
@@ -297,8 +312,10 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 					ctx.addIssue({
 						code: "custom",
 						path: ["mermaid-curve"],
-						message: `Cannot specify both a mermaid curve and a renderer. _Try removing one of the fields._
-**Example**: \`mermaid-curve: ${options["mermaid-curve"]}\`, or \`mermaid-renderer: ${options["mermaid-renderer"]}\``,
+						message: t("codeblock.schema.mermaid_conflict", {
+							curve: options["mermaid-curve"],
+							renderer: options["mermaid-renderer"],
+						}),
 					});
 				}
 			})

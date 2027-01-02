@@ -1,6 +1,7 @@
 import type { ListIndexOptions } from "src/commands/list_index";
 import type { EdgeSortId } from "src/const/graph";
 import type { EdgeAttrFilters, EdgeAttribute } from "src/graph/utils";
+import type { LanguageSetting } from "src/i18n";
 import type { LogLevels } from "src/logger";
 
 export const MERMAID_ARROW_TYPES = [
@@ -47,6 +48,9 @@ export interface PeriodNoteConfig {
 export type CrumbDestination = "frontmatter" | "dataview-inline";
 
 export interface BreadcrumbsSettings {
+	/** Interface language: "auto" follows Obsidian's own language. */
+	language: LanguageSetting;
+
 	/** Edits were made that the graph doesn't reflect yet. */
 	is_dirty: boolean;
 

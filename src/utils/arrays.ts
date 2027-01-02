@@ -117,6 +117,20 @@ export function group_projection<T, S extends string, P>(
 	return projected;
 }
 
+/**
+ * Append `src` to `dest` in chunks.
+ *
+ * `dest.push(...src)` passes every element as a separate function argument,
+ * which overflows the JS call stack on large arrays ("Maximum call stack size
+ * exceeded"). Chunking keeps the argument count bounded while staying fast.
+ */
+export function append_all<T>(dest: T[], src: readonly T[]) {
+	const CHUNK_SIZE = 4096;
+	for (let i = 0; i < src.length; i += CHUNK_SIZE) {
+		dest.push(...src.slice(i, i + CHUNK_SIZE));
+	}
+}
+
 export function remove_duplicates<T>(arr: T[]): T[] {
 	const set = new Set(arr);
 	return Array.from(set);

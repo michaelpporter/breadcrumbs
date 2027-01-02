@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { GroupIcon } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import type { EdgeFieldGroup } from "src/interfaces/settings";
 	import { FieldGroupsSelectorMenu } from "src/menus/FieldGroupsSelector";
 
@@ -19,7 +20,7 @@
 
 <button
 	class={cls}
-	aria-label="Choose edge field groups"
+	aria-label={t("components.selectors.choose_groups")}
 	onclick={(e) => {
 		FieldGroupsSelectorMenu({
 			edge_field_groups,

@@ -1,4 +1,5 @@
 import { Notice } from "obsidian";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 
@@ -9,17 +10,15 @@ export const _add_settings_edge_field_suggestor = (
 	const { settings } = plugin;
 
 	new_setting(contentEl, {
-		name: "Enabled",
-		desc: "Whether to enable the edge field suggestor",
+		name: t("settings.suggestor.enabled.name"),
+		desc: t("settings.suggestor.enabled.desc"),
 		toggle: {
 			value: settings.suggestors.edge_field.enabled,
 			cb: async (value) => {
 				settings.suggestors.edge_field.enabled = value;
 
 				if (value) {
-					new Notice(
-						"Please restart Obsidian for the changes to take effect",
-					);
+					new Notice(t("settings.suggestor.enabled.notice"));
 				}
 
 				await plugin.commitSettings("none");
@@ -28,13 +27,13 @@ export const _add_settings_edge_field_suggestor = (
 	});
 
 	new_setting(contentEl, {
-		name: "Trigger string",
-		desc: "The string that triggers the suggestor (when entered at the start of a line)",
+		name: t("settings.suggestor.trigger.name"),
+		desc: t("settings.suggestor.trigger.desc"),
 		input: {
 			value: settings.suggestors.edge_field.trigger,
 			cb: async (value) => {
 				if (!value) {
-					new Notice("Trigger string cannot be empty");
+					new Notice(t("settings.suggestor.trigger.notice"));
 					return;
 				}
 

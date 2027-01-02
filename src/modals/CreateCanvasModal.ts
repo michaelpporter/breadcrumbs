@@ -2,6 +2,7 @@ import type { App, TFile } from "obsidian";
 import { Modal, Setting } from "obsidian";
 import { export_to_canvas } from "src/commands/canvas";
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
+import { t } from "src/i18n";
 import type { BreadcrumbsSettings } from "src/interfaces/settings";
 import type BreadcrumbsPlugin from "src/main";
 import { active_file_store } from "src/stores/active_file";
@@ -36,7 +37,7 @@ export class CreateCanvasModal extends Modal {
 
 		const { contentEl, plugin } = this;
 
-		contentEl.createEl("h2", { text: "Export to canvas" });
+		contentEl.createEl("h2", { text: t("modal.create_canvas.title") });
 
 		mount(FieldGroupLabelsSettingItem, {
 			target: contentEl,
@@ -54,8 +55,8 @@ export class CreateCanvasModal extends Modal {
 		});
 
 		new_setting(contentEl, {
-			name: "Depth",
-			desc: "How many edges to follow out from the active note",
+			name: t("settings.canvas.depth.name"),
+			desc: t("settings.canvas.depth.desc"),
 			input: {
 				value: String(this.options.depth),
 				cb: (value) => {
@@ -66,10 +67,14 @@ export class CreateCanvasModal extends Modal {
 		});
 
 		new_setting(contentEl, {
-			name: "Direction",
-			desc: "How depth is laid out on the canvas",
+			name: t("settings.canvas.direction.name"),
+			desc: t("settings.canvas.direction.desc"),
 			select: {
 				options: { LR: "Left → right", TB: "Top → bottom" },
+				labels: {
+					LR: t("settings.canvas.direction.lr"),
+					TB: t("settings.canvas.direction.tb"),
+				},
 				value: this.options.direction,
 				cb: (value) => {
 					this.options.direction = value as "LR" | "TB";
@@ -78,8 +83,8 @@ export class CreateCanvasModal extends Modal {
 		});
 
 		new_setting(contentEl, {
-			name: "Semantic edge anchors",
-			desc: "Anchor edges by field group (ups top, downs bottom, nexts right, prevs/sames left) instead of by direction. Best when you rearrange the cards by hand. Uses the default ups/downs/sames/nexts/prevs groups; other fields keep the direction default.",
+			name: t("settings.canvas.semantic.name"),
+			desc: t("settings.canvas.semantic.desc"),
 			toggle: {
 				value: this.options.semantic_sides,
 				cb: (value) => {
@@ -90,7 +95,7 @@ export class CreateCanvasModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) =>
 			btn
-				.setButtonText("Create canvas")
+				.setButtonText(t("modal.create_canvas.confirm"))
 				.setCta()
 				.onClick(async () => {
 					await export_to_canvas(

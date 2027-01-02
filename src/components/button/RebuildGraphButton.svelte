@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { RotateCcw } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import type BreadcrumbsPlugin from "src/main";
 
 	interface Props {
@@ -13,7 +14,7 @@
 
 <button
 	class={cls}
-	aria-label="Rebuild Graph"
+	aria-label={t("components.buttons.rebuild_graph")}
 	onclick={() => plugin.rebuildGraph()}
 >
 	<RotateCcw size={ICON_SIZE} />

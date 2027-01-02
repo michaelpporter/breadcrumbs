@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import NestedEdgeList from "./NestedEdgeList.svelte";
 	import type BreadcrumbsPlugin from "src/main";
 	import ChevronOpener from "./button/ChevronOpener.svelte";
@@ -153,7 +154,7 @@
 					<details class="tree-item">
 						<summary class="tree-item-self bc:flex bc:items-center">
 							<div class="tree-item-inner">
-								<span>Traversal limit reached...</span>
+								<span>{t("components.nested_list.traversal_limit")}</span>
 							</div>
 						</summary>
 					</details>

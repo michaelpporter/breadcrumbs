@@ -1,4 +1,5 @@
 import {
+	append_all,
 	ensure_is_array,
 	ensure_square_array,
 	gather_by_runs,
@@ -211,5 +212,27 @@ describe("remove_duplicates_by", (t) => {
 			{ a: 2, b: 3 },
 			{ a: 3, b: 5 },
 		]);
+	});
+});
+
+describe("append_all", () => {
+	test("appends large arrays without overflowing the call stack", (t) => {
+		const src = Array.from({ length: 200_000 }, (_, i) => i);
+		const dest = [1, 2];
+
+		append_all(dest, src);
+
+		t.expect(dest.length).toBe(200_002);
+		t.expect(dest[0]).toBe(1);
+		t.expect(dest[1]).toBe(2);
+		t.expect(dest[2]).toBe(0);
+		t.expect(dest.at(-1)).toBe(199_999);
+	});
+
+	test("handles empty and small arrays", (t) => {
+		const dest: string[] = [];
+		append_all(dest, []);
+		append_all(dest, ["a", "b"]);
+		t.expect(dest).toEqual(["a", "b"]);
 	});
 });

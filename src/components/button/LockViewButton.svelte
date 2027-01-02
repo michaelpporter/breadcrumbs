@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { LockKeyholeIcon, LockKeyholeOpenIcon } from "lucide-svelte";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import { log } from "src/logger";
 
 	interface Props {
@@ -37,7 +38,9 @@
 
 <button
 	class={cls}
-	aria-label={lock_view ? "Locked View" : "Dynamic View"}
+	aria-label={lock_view
+		? t("components.buttons.locked_view")
+		: t("components.buttons.dynamic_view")}
 	onclick={toggle_lock}
 >
 	{#if lock_view}

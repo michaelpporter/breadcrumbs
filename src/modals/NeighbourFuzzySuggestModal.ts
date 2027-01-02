@@ -1,5 +1,6 @@
 import { FuzzySuggestModal } from "obsidian";
 import { open_neighbour } from "src/commands/jump";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { Paths } from "src/utils/paths";
 
@@ -23,10 +24,10 @@ export class NeighbourFuzzySuggester extends FuzzySuggestModal<Neighbour> {
 		this.plugin = plugin;
 		this.source_path = source_path;
 
-		this.setPlaceholder("Jump to a neighbour...");
+		this.setPlaceholder(t("modal.neighbour_fuzzy.placeholder"));
 		this.setInstructions([
-			{ command: "↑↓", purpose: "Navigate" },
-			{ command: "↵", purpose: "Jump" },
+			{ command: "↑↓", purpose: t("modal.fuzzy.navigate") },
+			{ command: "↵", purpose: t("modal.neighbour_fuzzy.jump") },
 		]);
 	}
 

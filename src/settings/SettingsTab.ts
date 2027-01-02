@@ -1,5 +1,6 @@
 import type { App, SettingDefinitionItem } from "obsidian";
 import { PluginSettingTab, Setting, SettingPage } from "obsidian";
+import { t } from "src/i18n";
 import { LOG_LEVELS, log } from "src/logger";
 import type BreadcrumbsPlugin from "src/main";
 import type { Component } from "svelte";
@@ -15,6 +16,7 @@ import { _add_settings_edge_audit } from "./EdgeAuditSettings";
 import { _add_settings_edge_field_suggestor } from "./EdgeFieldSuggestorSettings";
 import { _add_settings_exclude_folders } from "./ExcludeFoldersSettings";
 import { _add_settings_freeze_implied_edges } from "./FreezeImpliedEdgesSettings";
+import { _add_settings_general } from "./GeneralSettings";
 import { _add_settings_trail_view } from "./GridSettings";
 import { _add_settings_johnny_decimal_note } from "./JohnnyDecimalSettings";
 import { _add_settings_list_index } from "./ListIndexSettings";
@@ -105,35 +107,74 @@ export class BreadcrumbsSettingTab extends PluginSettingTab {
 			() =>
 				new ImperativeSettingPage(plugin, name, addFn);
 
+		const edge_fields_name = t("settings.tab.page.edge_fields.name");
+		const excluded_folders_name = t(
+			"settings.tab.page.excluded_folders.name",
+		);
+		const transitive_name = t("settings.tab.page.transitive.name");
+		const tag_notes_name = t("settings.tab.page.tag_notes.name");
+		const list_notes_name = t("settings.tab.page.list_notes.name");
+		const dendron_notes_name = t("settings.tab.page.dendron_notes.name");
+		const johnny_decimal_notes_name = t(
+			"settings.tab.page.johnny_decimal_notes.name",
+		);
+		const date_notes_name = t("settings.tab.page.date_notes.name");
+		const dataview_notes_name = t("settings.tab.page.dataview_notes.name");
+		const regex_notes_name = t("settings.tab.page.regex_notes.name");
+		const traverse_notes_name = t("settings.tab.page.traverse_notes.name");
+		const page_name = t("settings.tab.page.page.name");
+		const matrix_name = t("settings.tab.page.matrix.name");
+		const tree_name = t("settings.tab.page.tree.name");
+		const codeblocks_name = t("settings.tab.page.codeblocks.name");
+		const rebuild_graph_name = t(
+			"settings.tab.page.rebuild_graph.name",
+		);
+		const list_index_name = t("settings.tab.page.list_index.name");
+		const freeze_name = t("settings.tab.page.freeze.name");
+		const thread_name = t("settings.tab.page.thread.name");
+		const create_canvas_name = t("settings.tab.page.create_canvas.name");
+		const edge_audit_name = t("settings.tab.page.edge_audit.name");
+		const edge_field_suggestor_name = t(
+			"settings.tab.page.edge_field_suggestor.name",
+		);
+		const general_name = t("settings.general.name");
+
 		return [
 			{
 				type: "page",
+				id: "general",
+				name: general_name,
+				desc: t("settings.general.desc"),
+				page: imp_page(general_name, _add_settings_general),
+			},
+			{
+				type: "page",
 				id: "edge-fields",
-				name: "Edge fields",
-				desc: "Define the named relationships edges can use, like up and down",
-				page: svelte_page("Edge fields", EdgeFieldSettings),
+				name: edge_fields_name,
+				desc: t("settings.tab.page.edge_fields.desc"),
+				page: svelte_page(edge_fields_name, EdgeFieldSettings),
 			},
 			{
 				type: "page",
 				id: "excluded-folders",
-				name: "Excluded folders",
-				desc: "Skip notes in chosen folders when generating edges",
+				name: excluded_folders_name,
+				desc: t("settings.tab.page.excluded_folders.desc"),
 				page: imp_page(
-					"Excluded folders",
+					excluded_folders_name,
 					_add_settings_exclude_folders,
 				),
 			},
 			{
 				type: "group",
-				heading: "Implied relations",
+				heading: t("settings.tab.group.implied"),
 				items: [
 					{
 						type: "page",
 						id: "implied-transitive",
-						name: "Transitive",
-						desc: "Derive new edges from chains of existing ones (e.g. the up of an up is an up)",
+						name: transitive_name,
+						desc: t("settings.tab.page.transitive.desc"),
 						page: svelte_page(
-							"Transitive",
+							transitive_name,
 							TransitiveImpliedRelations,
 						),
 					},
@@ -141,73 +182,87 @@ export class BreadcrumbsSettingTab extends PluginSettingTab {
 			},
 			{
 				type: "group",
-				heading: "Edge sources",
+				heading: t("settings.tab.group.edge_sources"),
 				items: [
 					{
 						type: "page",
 						id: "source-tag-notes",
-						name: "Tag notes",
-						desc: "Treat notes that share a tag as children of a parent note",
-						page: imp_page("Tag notes", _add_settings_tag_note),
+						name: tag_notes_name,
+						desc: t("settings.tab.page.tag_notes.desc"),
+						page: imp_page(
+							tag_notes_name,
+							_add_settings_tag_note,
+						),
 					},
 					{
 						type: "page",
 						id: "source-list-notes",
-						name: "List notes",
-						desc: "Turn markdown list items in a note into child edges",
-						page: imp_page("List notes", _add_settings_list_note),
+						name: list_notes_name,
+						desc: t("settings.tab.page.list_notes.desc"),
+						page: imp_page(
+							list_notes_name,
+							_add_settings_list_note,
+						),
 					},
 					{
 						type: "page",
 						id: "source-dendron-notes",
-						name: "Dendron notes",
-						desc: "Build hierarchy from dot-separated note names (e.g. parent.child)",
+						name: dendron_notes_name,
+						desc: t("settings.tab.page.dendron_notes.desc"),
 						page: imp_page(
-							"Dendron notes",
+							dendron_notes_name,
 							_add_settings_dendron_note,
 						),
 					},
 					{
 						type: "page",
 						id: "source-johnny-decimal-notes",
-						name: "Johnny.Decimal notes",
-						desc: "Build hierarchy from numeric name prefixes (e.g. 01.02 title)",
+						name: johnny_decimal_notes_name,
+						desc: t(
+							"settings.tab.page.johnny_decimal_notes.desc",
+						),
 						page: imp_page(
-							"Johnny.Decimal notes",
+							johnny_decimal_notes_name,
 							_add_settings_johnny_decimal_note,
 						),
 					},
 					{
 						type: "page",
 						id: "source-date-notes",
-						name: "Date notes",
-						desc: "Link sequential daily and periodic notes by date",
-						page: imp_page("Date notes", _add_settings_date_note),
+						name: date_notes_name,
+						desc: t("settings.tab.page.date_notes.desc"),
+						page: imp_page(
+							date_notes_name,
+							_add_settings_date_note,
+						),
 					},
 					{
 						type: "page",
 						id: "source-dataview-notes",
-						name: "Dataview notes",
-						desc: "Treat the results of a Dataview query as children of a note (requires Dataview)",
+						name: dataview_notes_name,
+						desc: t("settings.tab.page.dataview_notes.desc"),
 						page: imp_page(
-							"Dataview notes",
+							dataview_notes_name,
 							_add_settings_dataview_note,
 						),
 					},
 					{
 						type: "page",
 						id: "source-regex-notes",
-						name: "Regex notes",
-						desc: "Build edges from a regex match on note names",
-						page: imp_page("Regex notes", _add_settings_regex_note),
+						name: regex_notes_name,
+						desc: t("settings.tab.page.regex_notes.desc"),
+						page: imp_page(
+							regex_notes_name,
+							_add_settings_regex_note,
+						),
 					},
 					{
 						type: "page",
 						id: "source-traverse-notes",
-						name: "Traverse notes",
-						desc: "Build edges by following links outward from a note",
+						name: traverse_notes_name,
+						desc: t("settings.tab.page.traverse_notes.desc"),
 						page: imp_page(
-							"Traverse notes",
+							traverse_notes_name,
 							_add_settings_traverse_note,
 						),
 					},
@@ -215,112 +270,132 @@ export class BreadcrumbsSettingTab extends PluginSettingTab {
 			},
 			{
 				type: "group",
-				heading: "Views",
+				heading: t("settings.tab.group.views"),
 				items: [
 					{
 						type: "page",
 						id: "view-page",
-						name: "Page",
-						desc: "Trail and previous/next bars shown inside the note",
-						page: imp_page("Page", (plugin, el) => {
-							new Setting(el).setHeading().setName("General");
+						name: page_name,
+						desc: t("settings.tab.page.page.desc"),
+						page: imp_page(page_name, (plugin, el) => {
+							new Setting(el)
+								.setHeading()
+								.setName(t("settings.tab.heading.general"));
 							_add_settings_page_views(plugin, el);
-							new Setting(el).setHeading().setName("Trail");
+							new Setting(el)
+								.setHeading()
+								.setName(t("settings.tab.heading.trail"));
 							_add_settings_trail_view(plugin, el);
 							new Setting(el)
 								.setHeading()
-								.setName("Previous/next");
+								.setName(
+									t("settings.tab.heading.prev_next"),
+								);
 							_add_settings_prev_next_view(plugin, el);
 						}),
 					},
 					{
 						type: "page",
 						id: "view-matrix",
-						name: "Matrix",
-						desc: "Side panel grouping a note's edges by field",
-						page: imp_page("Matrix", _add_settings_matrix),
+						name: matrix_name,
+						desc: t("settings.tab.page.matrix.desc"),
+						page: imp_page(matrix_name, _add_settings_matrix),
 					},
 					{
 						type: "page",
 						id: "view-tree",
-						name: "Tree",
-						desc: "Side panel showing a recursive tree from the active note",
-						page: imp_page("Tree", _add_settings_tree_view),
+						name: tree_name,
+						desc: t("settings.tab.page.tree.desc"),
+						page: imp_page(tree_name, _add_settings_tree_view),
 					},
 					{
 						type: "page",
 						id: "view-codeblocks",
-						name: "Codeblocks",
-						desc: "Defaults for breadcrumbs codeblocks rendered in notes",
-						page: imp_page("Codeblocks", _add_settings_codeblocks),
+						name: codeblocks_name,
+						desc: t("settings.tab.page.codeblocks.desc"),
+						page: imp_page(
+							codeblocks_name,
+							_add_settings_codeblocks,
+						),
 					},
 				],
 			},
 			{
 				type: "group",
-				heading: "Commands",
+				heading: t("settings.tab.group.commands"),
 				items: [
 					{
 						type: "page",
 						id: "command-rebuild-graph",
-						name: "Rebuild graph",
-						desc: "When and how the graph is rebuilt",
-						page: imp_page("Rebuild graph", _add_settings_rebuild_graph),
+						name: rebuild_graph_name,
+						desc: t("settings.tab.page.rebuild_graph.desc"),
+						page: imp_page(
+							rebuild_graph_name,
+							_add_settings_rebuild_graph,
+						),
 					},
 					{
 						type: "page",
 						id: "command-list-index",
-						name: "List index",
-						desc: "Generate a nested list of the hierarchy from a note",
-						page: imp_page("List index", _add_settings_list_index),
+						name: list_index_name,
+						desc: t("settings.tab.page.list_index.desc"),
+						page: imp_page(
+							list_index_name,
+							_add_settings_list_index,
+						),
 					},
 					{
 						type: "page",
 						id: "command-freeze-implied-edges",
-						name: "Freeze implied edges",
-						desc: "Write implied edges into notes as explicit links",
+						name: freeze_name,
+						desc: t("settings.tab.page.freeze.desc"),
 						page: imp_page(
-							"Freeze implied edges",
+							freeze_name,
 							_add_settings_freeze_implied_edges,
 						),
 					},
 					{
 						type: "page",
 						id: "command-thread",
-						name: "Thread",
-						desc: "Create a new note along an edge field",
-						page: imp_page("Thread", _add_settings_thread),
+						name: thread_name,
+						desc: t("settings.tab.page.thread.desc"),
+						page: imp_page(thread_name, _add_settings_thread),
 					},
 					{
 						type: "page",
 						id: "command-create-canvas",
-						name: "Create canvas",
-						desc: "Export a note's neighbourhood to a JSON Canvas",
+						name: create_canvas_name,
+						desc: t("settings.tab.page.create_canvas.desc"),
 						page: imp_page(
-							"Create canvas",
+							create_canvas_name,
 							_add_settings_create_canvas,
 						),
 					},
 					{
 						type: "page",
 						id: "command-edge-audit",
-						name: "Edge audit",
-						desc: "Generate a read-only report of unused, mergeable, and orphaned edges",
-						page: imp_page("Edge audit", _add_settings_edge_audit),
+						name: edge_audit_name,
+						desc: t("settings.tab.page.edge_audit.desc"),
+						page: imp_page(
+							edge_audit_name,
+							_add_settings_edge_audit,
+						),
 					},
 				],
 			},
 			{
 				type: "group",
-				heading: "Suggestors",
+				heading: t("settings.tab.group.suggestors"),
 				items: [
 					{
 						type: "page",
 						id: "suggestor-edge-field",
-						name: "Edge field suggestor",
-						desc: "Suggest edge fields as you type in the editor",
+						name: edge_field_suggestor_name,
+						desc: t(
+							"settings.tab.page.edge_field_suggestor.desc",
+						),
 						page: imp_page(
-							"Edge field suggestor",
+							edge_field_suggestor_name,
 							_add_settings_edge_field_suggestor,
 						),
 					},
@@ -328,12 +403,12 @@ export class BreadcrumbsSettingTab extends PluginSettingTab {
 			},
 			{
 				type: "group",
-				heading: "Debug",
+				heading: t("settings.tab.group.debug"),
 				items: [
 					{
 						id: "debug-level",
-						name: "Debug level",
-						desc: "Set the level of debug logging",
+						name: t("settings.tab.debug_level.name"),
+						desc: t("settings.tab.debug_level.desc"),
 						render: (setting) => {
 							setting.addDropdown((d) => {
 								const opts = Object.fromEntries(

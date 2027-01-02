@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from "src/i18n";
+
 	interface Props {
 		label?: string;
 		disabled_cb?: (value: string) => boolean;
@@ -24,6 +26,6 @@
 	<input name="input" type="text" bind:value />
 
 	<button disabled={disabled_cb(value)} onclick={() => submit_cb(value)}>
-		Submit
+		{t("components.simple_input.submit")}
 	</button>
 </div>

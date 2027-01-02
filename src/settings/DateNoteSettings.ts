@@ -1,17 +1,11 @@
 import { Notice, Setting } from "obsidian";
+import { t } from "src/i18n";
 import type { PeriodNoteConfig } from "src/interfaces/settings";
 import type BreadcrumbsPlugin from "src/main";
 import { DateNoteSetupModal } from "src/modals/DateNoteSetupModal";
 import { new_setting } from "src/utils/settings";
 
 type PeriodKind = "week" | "month" | "quarter" | "year";
-
-const PERIOD_LABEL: Record<PeriodKind, string> = {
-	week: "Week",
-	month: "Month",
-	quarter: "Quarter",
-	year: "Year",
-};
 
 const PERIOD_FORMAT_HINT: Record<PeriodKind, string> = {
 	week: "kkkk-'W'WW  (e.g. 2024-W03)",
@@ -25,15 +19,16 @@ function add_period_settings(
 	containerEl: HTMLElement,
 	kind: PeriodKind,
 ) {
-	const label = PERIOD_LABEL[kind];
+	const label = t(`period.${kind}`);
+	const period = label.toLowerCase();
 	const cfg = (): PeriodNoteConfig =>
 		plugin.settings.explicit_edge_sources.date_note[kind];
 
 	new Setting(containerEl).setHeading().setName(label);
 
 	new_setting(containerEl, {
-		name: "Enabled",
-		desc: `Look for ${label.toLowerCase()} notes to build period hierarchy edges`,
+		name: t("settings.common.enabled.name"),
+		desc: t("settings.date.period.enabled.desc", { period }),
 		toggle: {
 			value: cfg().enabled,
 			cb: async (value) => {
@@ -47,21 +42,23 @@ function add_period_settings(
 	const format_frag = new DocumentFragment();
 	const format_frag_span = format_frag.createSpan();
 	format_frag_span.createEl("a", {
-		text: "Luxon format",
+		text: t("settings.date.date_format.link"),
 		href: "https://moment.github.io/luxon/#/formatting?id=table-of-tokens",
 	});
-	format_frag_span.appendText(` matching the note filename. Default: `);
+	format_frag_span.appendText(
+		t("settings.date.period.date_format.desc_suffix"),
+	);
 	format_frag_span.createEl("code", { text: PERIOD_FORMAT_HINT[kind] });
 
 	new_setting(containerEl, {
-		name: "Date format",
+		name: t("settings.date.date_format.name"),
 		desc: format_frag,
 		input: {
 			value: cfg().date_format,
 			placeholder: PERIOD_FORMAT_HINT[kind],
 			cb: async (value) => {
 				if (!value) {
-					new Notice("Date format cannot be empty");
+					new Notice(t("settings.date.date_format.notice"));
 				} else {
 					plugin.settings.explicit_edge_sources.date_note[
 						kind
@@ -73,8 +70,8 @@ function add_period_settings(
 	});
 
 	new_setting(containerEl, {
-		name: "Folder",
-		desc: `Vault folder containing ${label.toLowerCase()} notes. Leave empty to match anywhere.`,
+		name: t("settings.date.period.folder.name"),
+		desc: t("settings.date.period.folder.desc", { period }),
 		input: {
 			value: cfg().folder,
 			placeholder: "",
@@ -89,8 +86,8 @@ function add_period_settings(
 	const edge_field_options = plugin.settings.edge_fields.map((f) => f.label);
 
 	new_setting(containerEl, {
-		name: "Next field",
-		desc: `Edge field for sequential next/prev edges between ${label.toLowerCase()} notes`,
+		name: t("settings.date.period.next_field.name"),
+		desc: t("settings.date.period.next_field.desc", { period }),
 		select: {
 			value: cfg().next_field,
 			options: edge_field_options,
@@ -104,8 +101,8 @@ function add_period_settings(
 	});
 
 	new_setting(containerEl, {
-		name: "Up field",
-		desc: `Edge field for child-note → ${label.toLowerCase()}-note containment edges`,
+		name: t("settings.date.period.up_field.name"),
+		desc: t("settings.date.period.up_field.desc", { period }),
 		select: {
 			value: cfg().up_field,
 			options: edge_field_options,
@@ -123,18 +120,18 @@ export const _add_settings_date_note = (
 	containerEl: HTMLElement,
 ) => {
 	new Setting(containerEl)
-		.setName("Quick setup")
-		.setDesc("Enable date notes with period hierarchy and transitive rules")
+		.setName(t("settings.date.quick_setup.name"))
+		.setDesc(t("settings.date.quick_setup.desc"))
 		.addButton((btn) =>
 			btn
-				.setButtonText("Set up...")
+				.setButtonText(t("settings.date.quick_setup.button"))
 				.setCta()
 				.onClick(() => new DateNoteSetupModal(plugin).open()),
 		);
 
 	new_setting(containerEl, {
-		name: "Enabled",
-		desc: "Look for date notes to use as edge sources",
+		name: t("settings.common.enabled.name"),
+		desc: t("settings.date.enabled.desc"),
 		toggle: {
 			value: plugin.settings.explicit_edge_sources.date_note.enabled,
 			cb: async (value) => {
@@ -145,8 +142,8 @@ export const _add_settings_date_note = (
 	});
 
 	new_setting(containerEl, {
-		name: "Default field",
-		desc: "Field used to join date notes together. Breadcrumbs takes the current note's date, adds one day, and joins the two notes with this field.",
+		name: t("settings.common.default_field.name"),
+		desc: t("settings.date.default_field.desc"),
 		select: {
 			value: plugin.settings.explicit_edge_sources.date_note
 				.default_field,
@@ -162,18 +159,18 @@ export const _add_settings_date_note = (
 	const date_format_fragment = new DocumentFragment();
 	const date_format_span = date_format_fragment.createSpan();
 	date_format_span.createEl("a", {
-		text: "Luxon date format",
+		text: t("settings.date.date_format.link"),
 		href: "https://moment.github.io/luxon/#/formatting?id=table-of-tokens",
 	});
-	date_format_span.appendText(" to use");
+	date_format_span.appendText(t("settings.date.date_format.link_suffix"));
 
 	new_setting(containerEl, {
-		name: "Date format",
+		name: t("settings.date.date_format.name"),
 		desc: date_format_fragment,
 		input: {
 			value: plugin.settings.explicit_edge_sources.date_note.date_format,
 			cb: async (value) => {
-				if (!value) new Notice("Date format cannot be empty");
+				if (!value) new Notice(t("settings.date.date_format.notice"));
 				else {
 					plugin.settings.explicit_edge_sources.date_note.date_format =
 						value;
@@ -184,8 +181,8 @@ export const _add_settings_date_note = (
 	});
 
 	new_setting(containerEl, {
-		name: "Stretch to existing",
-		desc: "If there is a gap from one day to another, should the next note be the unresolved one in one day or should it 'stretch' to the next resolved (existing) note?",
+		name: t("settings.date.stretch.name"),
+		desc: t("settings.date.stretch.desc"),
 		toggle: {
 			value: plugin.settings.explicit_edge_sources.date_note
 				.stretch_to_existing,
@@ -198,14 +195,12 @@ export const _add_settings_date_note = (
 	});
 
 	new Setting(containerEl)
-		.setName("Week starts on")
-		.setDesc(
-			"Monday uses ISO week numbering. Sunday shifts Sundays into the following week to match US-style week files.",
-		)
+		.setName(t("settings.date.week_start.name"))
+		.setDesc(t("settings.date.week_start.desc"))
 		.addDropdown((d) =>
 			d
-				.addOption("monday", "Monday (ISO)")
-				.addOption("sunday", "Sunday (US)")
+				.addOption("monday", t("settings.date.week_start.monday"))
+				.addOption("sunday", t("settings.date.week_start.sunday"))
 				.setValue(
 					plugin.settings.explicit_edge_sources.date_note.week_start,
 				)
@@ -216,7 +211,9 @@ export const _add_settings_date_note = (
 				}),
 		);
 
-	new Setting(containerEl).setHeading().setName("Period notes");
+	new Setting(containerEl)
+		.setHeading()
+		.setName(t("settings.date.period_notes.heading"));
 	for (const kind of ["week", "month", "quarter", "year"] as PeriodKind[]) {
 		add_period_settings(plugin, containerEl, kind);
 	}

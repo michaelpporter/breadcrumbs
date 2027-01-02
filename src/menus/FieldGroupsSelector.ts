@@ -1,4 +1,5 @@
 import { Menu } from "obsidian";
+import { t } from "src/i18n";
 import type { EdgeFieldGroup } from "src/interfaces/settings";
 
 export const FieldGroupsSelectorMenu = ({
@@ -19,13 +20,15 @@ export const FieldGroupsSelectorMenu = ({
 	const all_checked = checks.every((check) => check);
 
 	menu.addItem((item) =>
-		item.setTitle(all_checked ? "None" : "All").onClick(() => {
-			value = all_checked
-				? []
-				: edge_field_groups.map((group) => group.label);
+		item
+			.setTitle(all_checked ? t("common.none") : t("common.all"))
+			.onClick(() => {
+				value = all_checked
+					? []
+					: edge_field_groups.map((group) => group.label);
 
-			cb(value);
-		}),
+				cb(value);
+			}),
 	);
 
 	menu.addSeparator();

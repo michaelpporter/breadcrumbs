@@ -1,3 +1,4 @@
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 
@@ -6,8 +7,8 @@ export const _add_settings_dataview_note = (
 	containerEl: HTMLElement,
 ) => {
 	new_setting(containerEl, {
-		name: "Default field",
-		desc: "Field to use when BC-dataview-note-field is not specified. A note becomes a Dataview note via BC-dataview-note-query (requires the Dataview plugin).",
+		name: t("settings.common.default_field.name"),
+		desc: t("settings.dataview.default_field.desc"),
 		select: {
 			value: plugin.settings.explicit_edge_sources.dataview_note
 				.default_field,

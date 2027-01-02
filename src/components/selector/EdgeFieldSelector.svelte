@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type { EdgeField } from "src/interfaces/settings";
 
 	interface Props {
@@ -31,7 +32,9 @@
 		if (undefine_on_change) field = undefined;
 	}}
 >
-	<option value="" disabled>{placeholder ?? "Select Field"}</option>
+	<option value="" disabled
+		>{placeholder ?? t("components.selectors.select_field")}</option
+	>
 
 	{#each fields as { label }}
 		<option value={label}>{label}</option>

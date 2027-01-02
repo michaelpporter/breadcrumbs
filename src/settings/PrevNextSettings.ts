@@ -1,5 +1,6 @@
 import { Setting } from "obsidian";
 import FieldGroupLabelsSettingItem from "src/components/settings/FieldGroupLabelsSettingItem.svelte";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 import { new_setting } from "src/utils/settings";
 import { mount } from "svelte";
@@ -10,8 +11,8 @@ export const _add_settings_prev_next_view = (
 	containerEl: HTMLElement,
 ) => {
 	new Setting(containerEl)
-		.setName("Enable previous/next view")
-		.setDesc("Show the previous/next view at the top of the page")
+		.setName(t("settings.prev_next.enable.name"))
+		.setDesc(t("settings.prev_next.enable.desc"))
 		.addToggle((toggle) => {
 			toggle
 				.setValue(plugin.settings.views.page.prev_next.enabled)
@@ -25,9 +26,8 @@ export const _add_settings_prev_next_view = (
 	mount(FieldGroupLabelsSettingItem, {
 		target: containerEl,
 		props: {
-			name: "Field groups for left",
-			description:
-				"Select the field groups to show in the left side of this view",
+			name: t("settings.prev_next.left.name"),
+			description: t("settings.prev_next.left.desc"),
 			edge_field_groups: plugin.settings.edge_field_groups,
 			field_group_labels:
 				plugin.settings.views.page.prev_next.field_group_labels.prev,
@@ -43,9 +43,8 @@ export const _add_settings_prev_next_view = (
 	mount(FieldGroupLabelsSettingItem, {
 		target: containerEl,
 		props: {
-			name: "Field groups for right",
-			description:
-				"Select the field groups to show in the right side of this view",
+			name: t("settings.prev_next.right.name"),
+			description: t("settings.prev_next.right.desc"),
 			edge_field_groups: plugin.settings.edge_field_groups,
 			field_group_labels:
 				plugin.settings.views.page.prev_next.field_group_labels.next,
@@ -64,12 +63,16 @@ export const _add_settings_prev_next_view = (
 			(plugin.settings.views.page.prev_next.show_node_options = value),
 	});
 
-	new Setting(containerEl).setHeading().setName("Period rows");
+	new Setting(containerEl)
+		.setHeading()
+		.setName(t("settings.prev_next.period_rows.heading"));
 
 	for (const kind of ["week", "month", "quarter", "year"] as const) {
 		new_setting(containerEl, {
-			name: kind.charAt(0).toUpperCase() + kind.slice(1),
-			desc: `Show a ${kind} period row in the Previous/Next view`,
+			name: t(`period.${kind}`),
+			desc: t("settings.prev_next.period_rows.desc", {
+				period: t(`period.${kind}`),
+			}),
 			toggle: {
 				value: plugin.settings.views.page.prev_next.period_rows[kind],
 				cb: async (value) => {

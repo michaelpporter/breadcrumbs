@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type { EdgeFieldGroup } from "src/interfaces/settings";
 	import { effect_counter } from "src/utils/perf";
 	import FieldGroupLabelsSelector from "../selector/FieldGroupLabelsSelector.svelte";
@@ -13,8 +14,8 @@
 	}
 
 	let {
-		name = "Field Groups",
-		description = "Select the field groups to use for this traversal.",
+		name = t("settings.item.field_groups.name"),
+		description = t("settings.item.field_groups.desc"),
 		field_group_labels = $bindable(),
 		edge_field_groups,
 		select_cb = () => {},

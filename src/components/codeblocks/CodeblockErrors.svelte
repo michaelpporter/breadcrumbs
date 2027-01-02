@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "src/i18n";
 	import type { BreadcrumbsError } from "src/interfaces/graph";
 	import type BreadcrumbsPlugin from "src/main";
 	import RenderMarkdown from "../obsidian/RenderMarkdown.svelte";
@@ -17,10 +18,10 @@
 
 {#if errors.length}
 	<p class="text-warning bc:text-lg bc:font-semibold">
-		Breadcrumbs Codeblock Errors
+		{t("components.codeblock_errors.title")}
 	</p>
 
-	<p>The codeblock YAML has errors in the following keys/properties:</p>
+	<p>{t("components.codeblock_errors.desc")}</p>
 
 	<div class="BC-codeblock-errors">
 		<RenderMarkdown {plugin} {markdown} />
@@ -29,16 +30,18 @@
 	<hr />
 
 	<p>
-		See the <a
+		{t("components.codeblock_errors.docs_intro")}<a
 			target="_blank"
 			class="external-link"
 			href="https://publish.obsidian.md/breadcrumbs-docs/Views/Codeblocks"
 		>
-			codeblock docs
-		</a> for more info
+			{t("components.codeblock_errors.docs_link")}
+		</a>{t("components.codeblock_errors.docs_outro")}
 	</p>
 
 	<p>
-		Version: <code>{plugin.manifest.version}</code>
+		{t("components.codeblock_errors.version")} <code
+			>{plugin.manifest.version}</code
+		>
 	</p>
 {/if}

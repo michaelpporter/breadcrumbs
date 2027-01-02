@@ -1,5 +1,6 @@
 import { Setting } from "obsidian";
 import { META_ALIAS } from "src/const/metadata_fields";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 
 export const _add_settings_traverse_note = (
@@ -10,6 +11,8 @@ export const _add_settings_traverse_note = (
 	// the sole opt-in marker, so a "default field" can't be applied (it would
 	// turn every note into a traversal root). This page is informational.
 	new Setting(containerEl).setDesc(
-		`Add "${META_ALIAS["traverse-note-field"]}: <field>" to a note's frontmatter to make it a traversal root. Breadcrumbs walks outward along that note's resolved links, adding one edge per hop using the chosen field.`,
+		t("settings.traverse.desc", {
+			meta: META_ALIAS["traverse-note-field"],
+		}),
 	);
 };

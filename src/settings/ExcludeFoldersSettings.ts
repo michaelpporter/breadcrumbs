@@ -1,4 +1,5 @@
 import { Setting } from "obsidian";
+import { t } from "src/i18n";
 import type BreadcrumbsPlugin from "src/main";
 
 export const _add_settings_exclude_folders = (
@@ -6,10 +7,8 @@ export const _add_settings_exclude_folders = (
 	containerEl: HTMLElement,
 ) => {
 	new Setting(containerEl)
-		.setName("Excluded folders")
-		.setDesc(
-			"Notes inside these folders are skipped when generating edges. One folder path per line. A note is excluded if its path equals, or is inside, a listed folder.",
-		)
+		.setName(t("settings.exclude_folders.name"))
+		.setDesc(t("settings.exclude_folders.desc"))
 		.addTextArea((text) => {
 			text.setPlaceholder("Templates\narchive/old")
 				.setValue(plugin.settings.exclude_folders.join("\n"));

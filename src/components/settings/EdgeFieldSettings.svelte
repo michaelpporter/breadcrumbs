@@ -2,6 +2,7 @@
 	import { ArrowDown, ArrowUp, PlusIcon, SaveIcon } from "lucide-svelte";
 	import { Menu, Notice } from "obsidian";
 	import { ICON_SIZE } from "src/const";
+	import { t } from "src/i18n";
 	import {
 		MERMAID_ARROW_TYPES,
 		type EdgeField,
@@ -98,11 +99,11 @@
 				if (edge_field.label === new_label) {
 					return;
 				} else if (new_label === "") {
-					return new Notice("Field label cannot be empty.");
+					return new Notice(t("notices.field_label_empty"));
 				} else if (
 					settings.edge_fields.some((f) => f.label === new_label)
 				) {
-					return new Notice("Field label must be unique.");
+					return new Notice(t("notices.field_label_unique"));
 				}
 
 				// Point every reference at the new label. See
@@ -137,7 +138,6 @@
 
 				autosave();
 			},
-
 		},
 
 		groups: {
@@ -226,7 +226,9 @@
 
 			if (!available.length) {
 				menu.addItem((item) =>
-					item.setTitle("No groups available").setDisabled(true),
+					item
+						.setTitle(t("settings.edge_fields.no_groups"))
+						.setDisabled(true),
 				);
 			} else {
 				available.forEach((group) =>
@@ -253,7 +255,7 @@
 
 				menu.addItem((item) =>
 					item
-						.setTitle("Remove from Group")
+						.setTitle(t("settings.edge_fields.remove_from_group"))
 						.setIcon("x")
 						.onClick(() =>
 							actions.groups.remove_field(
@@ -274,7 +276,7 @@
 
 				menu.addItem((item) =>
 					item
-						.setTitle("Remove Field")
+						.setTitle(t("settings.edge_fields.remove_field"))
 						.setIcon("x")
 						.onClick(() =>
 							actions.groups.remove_field(group, field_label),
@@ -290,26 +292,26 @@
 	<div class="bc:my-2 bc:flex bc:items-center bc:gap-2">
 		<button class="bc:flex bc:items-center bc:gap-1" onclick={actions.save}>
 			<SaveIcon size={ICON_SIZE} />
-			Save
+			{t("common.save")}
 		</button>
 
 		{#if settings.is_dirty}
-			<span class="text-warning">Changes not applied to the graph yet</span>
+			<span class="text-warning">{t("settings.edge_fields.dirty")}</span>
 		{/if}
 	</div>
 
 	<div class="bc:flex bc:items-center bc:gap-4">
-		<h4>Fields</h4>
+		<h4>{t("settings.edge_fields.fields")}</h4>
 
 		<div class="bc:flex bc:gap-1">
 			<input
 				type="text"
-				placeholder="Filter Fields by Name"
+				placeholder={t("settings.edge_fields.filter_fields")}
 				bind:value={filters.fields}
 			/>
 			<button
 				class="bc:w-8"
-				aria-label="Clear Filter"
+				aria-label={t("settings.edge_fields.clear_filter")}
 				disabled={filters.fields === ""}
 				onclick={() => (filters.fields = "")}
 			>
@@ -320,7 +322,7 @@
 		{#if settings.edge_fields.length > 3}
 			<button
 				class="bc:w-10"
-				aria-label="Jump to bottom"
+				aria-label={t("settings.edge_fields.jump_to_bottom")}
 				onclick={() =>
 					actions.fields.scroll_to(
 						settings.edge_fields.last()?.label ?? "",
@@ -347,21 +349,21 @@
 					id={actions.fields.make_id(field.label)}
 					type="text"
 					class="bc:w-48 bc:scroll-mt-40"
-					placeholder="Field Label"
+					placeholder={t("settings.edge_fields.field_label")}
 					value={field.label}
 					onblur={(e) =>
 						actions.fields.rename(field, e.currentTarget.value)}
 				/>
 				<button
 					class="bc:w-8"
-					title="Remove field"
+					title={t("settings.edge_fields.remove_field_title")}
 					onclick={() => actions.fields.remove(field)}
 				>
 					X
 				</button>
 				<button
 					disabled={field_i === 0}
-					title="Move up"
+					title={t("settings.edge_fields.move_up")}
 					onclick={() =>
 						actions.fields.reorder(field_i, field_i - 1)}
 				>
@@ -369,7 +371,7 @@
 				</button>
 				<button
 					disabled={field_i === settings.edge_fields.length - 1}
-					title="Move down"
+					title={t("settings.edge_fields.move_down")}
 					onclick={() =>
 						actions.fields.reorder(field_i, field_i + 1)}
 				>
@@ -377,7 +379,7 @@
 				</button>
 				<select
 					class="dropdown"
-					title="Mermaid arrow shape for this field"
+					title={t("settings.edge_fields.arrow_title")}
 					value={field.mermaid_arrow ?? ""}
 					onchange={(e) =>
 						actions.fields.set_arrow(
@@ -385,7 +387,7 @@
 							e.currentTarget.value,
 						)}
 				>
-					<option value="">Default arrow</option>
+					<option value="">{t("settings.edge_fields.default_arrow")}</option>
 					{#each MERMAID_ARROW_TYPES as arrow}
 						<option value={arrow}>{arrow}</option>
 					{/each}
@@ -393,7 +395,7 @@
 
 				<label
 					class="bc:flex bc:items-center bc:gap-1"
-					title="Hide this field from the Matrix and Tree side views"
+					title={t("settings.edge_fields.hide_title")}
 				>
 					<input
 						type="checkbox"
@@ -404,13 +406,13 @@
 								e.currentTarget.checked,
 							)}
 					/>
-					Hide in side views
+					{t("settings.edge_fields.hide_in_side_views")}
 				</label>
 
 				{#each group_labels as group_label}
 					<Tag
 						tag={group_label}
-						title="Jump to group. Right click to remove."
+						title={t("settings.edge_fields.tag_group_title")}
 						onclick={() =>
 							actions.groups.scroll_to(group_label)}
 						oncontextmenu={context_menus.field_group(
@@ -422,7 +424,7 @@
 
 				<button
 					class="bc:w-6"
-					title="Add to group"
+					title={t("settings.edge_fields.add_to_group")}
 					onclick={context_menus.add_to_group(field)}
 				>
 					<PlusIcon size={ICON_SIZE} />
@@ -435,24 +437,24 @@
 			onclick={actions.fields.add}
 		>
 			<PlusIcon size={ICON_SIZE} />
-			New Edge Field
+			{t("settings.edge_fields.new_edge_field")}
 		</button>
 	</div>
 
 	<hr />
 
 	<div class="bc:flex bc:items-center bc:gap-4">
-		<h4>Groups</h4>
+		<h4>{t("settings.edge_fields.groups")}</h4>
 
 		<div class="bc:flex bc:gap-1">
 			<input
 				type="text"
-				placeholder="Filter Groups by Name"
+				placeholder={t("settings.edge_fields.filter_groups")}
 				bind:value={filters.groups}
 			/>
 			<button
 				class="bc:w-8"
-				aria-label="Clear Filter"
+				aria-label={t("settings.edge_fields.clear_filter")}
 				disabled={filters.groups === ""}
 				onclick={() => (filters.groups = "")}
 			>
@@ -463,7 +465,7 @@
 		{#if settings.edge_field_groups.length > 3}
 			<button
 				class="bc:w-10"
-				aria-label="Jump to bottom"
+				aria-label={t("settings.edge_fields.jump_to_bottom")}
 				onclick={() =>
 					actions.groups.scroll_to(
 						settings.edge_field_groups.last()?.label ?? "",
@@ -482,7 +484,7 @@
 						id={actions.groups.make_id(group.label)}
 						type="text"
 						class="bc:w-48 bc:scroll-mt-40"
-						placeholder="Group Label"
+						placeholder={t("settings.edge_fields.group_label")}
 						value={group.label}
 						onblur={(e) =>
 							actions.groups.rename(group, e.currentTarget.value)}
@@ -490,7 +492,7 @@
 
 					<button
 						class="bc:w-8"
-						title="Remove Group"
+						title={t("settings.edge_fields.remove_group")}
 						onclick={() => actions.groups.remove(group)}
 					>
 						X
@@ -498,13 +500,13 @@
 				</div>
 
 				<div class="bc:flex bc:flex-wrap bc:items-center bc:gap-1.5">
-					<span>Fields</span>
+					<span>{t("settings.edge_fields.fields")}</span>
 
 					{#each group.fields as field_label}
 						<div class="bc:flex bc:items-center bc:gap-0.5">
 							<Tag
 								tag={field_label}
-								title="Jump to field. Right click for more actions."
+								title={t("settings.edge_fields.tag_field_title")}
 								onclick={() =>
 									actions.fields.scroll_to(field_label)}
 								oncontextmenu={context_menus.group_field(
@@ -516,11 +518,13 @@
 					{/each}
 
 					{#if !group.fields.length}
-						<span class="search-empty-state bc:my-0">{"<none>"}</span>
+						<span class="search-empty-state bc:my-0">
+							{t("settings.edge_fields.no_fields")}
+						</span>
 					{/if}
 
 					<EdgeFieldSelector
-						placeholder="Add Field"
+						placeholder={t("settings.edge_fields.add_field")}
 						fields={settings.edge_fields.filter(
 							(f) => !group.fields.includes(f.label),
 						)}
@@ -533,7 +537,7 @@
 
 		<button class="bc:flex bc:items-center bc:gap-1" onclick={actions.groups.add}>
 			<PlusIcon size={ICON_SIZE} />
-			New Group
+			{t("settings.edge_fields.new_group")}
 		</button>
 	</div>
 </div>
