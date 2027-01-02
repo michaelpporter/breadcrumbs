@@ -172,6 +172,8 @@ export interface BreadcrumbsSettings {
 			matrix: {
 				collapse: boolean;
 				edge_sort_id: EdgeSortId;
+				/** Prefer prevs/nexts chain order over the field sort for edges on a chain. */
+				chain_first: boolean;
 				custom_sort_fields: boolean;
 				custom_sort_field_labels: string[];
 				field_group_labels: string[];
@@ -186,6 +188,8 @@ export interface BreadcrumbsSettings {
 				merge_fields: boolean;
 				default_depth: number;
 				edge_sort_id: EdgeSortId;
+				/** Prefer prevs/nexts chain order over the field sort for siblings on a chain. */
+				chain_first: boolean;
 				field_group_labels: string[];
 				show_attributes: EdgeAttribute[];
 				show_node_options: ShowNodeOptions;

@@ -11,6 +11,7 @@
 	import ObsidianLink from "./ObsidianLink.svelte";
 	import { effect_counter } from "src/utils/perf";
 	import type { OpenRows } from "src/utils/open_rows";
+	import { order_by_chain } from "src/graph/chain_order";
 	import { untrack } from "svelte";
 
 	interface Props {
@@ -25,6 +26,10 @@
 		restore_open?: OpenRows | undefined;
 		/** Row key of the parent row, so keys are unique per tree position. */
 		parent_key?: string;
+		/** Traversal index -> prevs/nexts chain rank. Set when chain ordering is on. */
+		rank_by_index?: Map<number, number> | null;
+		/** Reverse the chain rank order (descending). */
+		rank_reverse?: boolean;
 	}
 
 	let {
@@ -37,13 +42,23 @@
 		visible_indices = null,
 		restore_open = undefined,
 		parent_key = "",
+		rank_by_index = null,
+		rank_reverse = false,
 	}: Props = $props();
 
-	let visible_items = $derived(
-		visible_indices
-			? items.filter((item) => visible_indices!.has(item))
-			: items,
-	);
+	let visible_items = $derived.by(() => {
+		const visible = visible_indices
+			? Array.from(items).filter((item) => visible_indices.has(item))
+			: Array.from(items);
+
+		if (!rank_by_index) return visible;
+
+		return order_by_chain(
+			visible,
+			(item) => rank_by_index.get(item),
+			rank_reverse,
+		);
+	});
 
 	let opens = $state<boolean[]>([]);
 
@@ -142,6 +157,8 @@
 						{open_signal}
 						{visible_indices}
 						{restore_open}
+						{rank_by_index}
+						{rank_reverse}
 						parent_key={row_key(render_data.link_path)}
 						items={children}
 					/>

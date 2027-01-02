@@ -21,6 +21,7 @@ const FIELDS = [
 	// Deprecated alias for `from`; still accepted, warns at parse time.
 	"dataview-from",
 	"sort",
+	"chain-first",
 	"show-attributes",
 	"mermaid-direction",
 	"mermaid-renderer",
@@ -259,6 +260,18 @@ const build = (input: Record<string, unknown>, data: InputData) => {
 						order: 1,
 						field: "basename",
 					}),
+
+				// Priority, not a hard sort: notes on a prevs/nexts chain come
+				// first in chain order, and `sort` stays the fallback.
+				"chain-first": z
+					.boolean({
+						error: zod.error.invalid_enum(
+							"chain-first",
+							BOOLEANS,
+							input["chain-first"],
+						),
+					})
+					.default(false),
 			})
 			.loose()
 			// `prefault`, not `default`: an empty codeblock has to be *parsed* as

@@ -196,6 +196,7 @@ export const DEFAULT_SETTINGS: BreadcrumbsSettings = {
 			matrix: {
 				collapse: false,
 				edge_sort_id: { ...DEFAULT_EDGE_SORT_ID },
+				chain_first: false,
 				custom_sort_fields: false,
 				custom_sort_field_labels: [],
 				show_node_options: { ...DEFAULT_SHOW_NODE_OPTIONS },
@@ -215,6 +216,7 @@ export const DEFAULT_SETTINGS: BreadcrumbsSettings = {
 				// Include `ups` so Dendron hierarchy (default field `up`) shows parents in the tree.
 				field_group_labels: ["ups", "downs"],
 				edge_sort_id: { ...DEFAULT_EDGE_SORT_ID },
+				chain_first: false,
 				show_node_options: { ...DEFAULT_SHOW_NODE_OPTIONS },
 				find_root: true,
 				find_root_field_group_labels: ["ups"],

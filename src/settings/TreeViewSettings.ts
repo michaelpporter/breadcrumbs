@@ -91,6 +91,19 @@ export const _add_settings_tree_view = (
 		},
 	});
 
+	new_setting(containerEl, {
+		name: "Prefer prevs/nexts order",
+		desc: "Within a parent, notes on a chain built from the prevs/nexts groups come first in chain order; notes not on a chain keep the field sort above.",
+		toggle: {
+			value: plugin.settings.views.side.tree.chain_first,
+			cb: async (value) => {
+				plugin.settings.views.side.tree.chain_first = value;
+
+				await plugin.commitSettings("views");
+			},
+		},
+	});
+
 	mount(ShowAttributesSettingItem, {
 		target: containerEl,
 		props: {

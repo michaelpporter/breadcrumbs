@@ -81,6 +81,22 @@ export const _add_settings_list_index = (
 		},
 	});
 
+	new_setting(contentEl, {
+		name: "Prefer prevs/nexts order",
+		desc: "At each level, notes on a chain built from the prevs/nexts groups come first in chain order; notes not on a chain keep the field sort above.",
+		toggle: {
+			value:
+				settings.commands.list_index.default_options.chain_first ??
+				false,
+			cb: async (value) => {
+				settings.commands.list_index.default_options.chain_first =
+					value;
+
+				await plugin.commitSettings("none");
+			},
+		},
+	});
+
 	mount(ShowAttributesSettingItem, {
 		target: contentEl,
 		props: {

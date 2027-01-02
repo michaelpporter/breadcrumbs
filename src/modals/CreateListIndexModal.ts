@@ -90,6 +90,15 @@ export class CreateListIndexModal extends Modal {
 			},
 		});
 
+		new_setting(contentEl, {
+			name: "Prefer prevs/nexts order",
+			desc: "At each level, notes on a chain built from the prevs/nexts groups come first in chain order; notes not on a chain keep the field sort above.",
+			toggle: {
+				value: this.options.chain_first ?? false,
+				cb: (value) => void (this.options.chain_first = value),
+			},
+		});
+
 		mount(ShowAttributesSettingItem, {
 			target: contentEl,
 			props: {

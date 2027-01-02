@@ -17,6 +17,8 @@
 	import { prepareFuzzySearch } from "obsidian";
 	import { log } from "src/logger";
 	import { to_node_stringify_options } from "src/graph/utils";
+	import { order_by_chain } from "src/graph/chain_order";
+	import { compute_chain_ranks, resolve_chain_fields } from "src/graph/chain_rank";
 	import { useViewSettings } from "src/stores/use_view_settings.svelte";
 	import { useOwned } from "src/stores/use_owned.svelte";
 	import { read_open_rows, type OpenRows } from "src/utils/open_rows";
@@ -101,6 +103,29 @@
 		),
 	);
 
+	// Optional: target notes on a prevs/nexts chain come before the field sort.
+	let chain_rank_cache:
+		| { key: string; ranks: Map<string, number> }
+		| undefined;
+
+	let chain_ranks = $derived.by(() => {
+		if (!settings.chain_first) return null;
+		void graph_version;
+
+		const fields = resolve_chain_fields(
+			plugin.settings.edge_field_groups,
+			plugin.settings.views.page.prev_next.field_group_labels,
+		);
+		if (!fields.next.length && !fields.prev.length) return null;
+
+		const key = `${fields.prev.join("\u0000")}|${fields.next.join("\u0000")}|${graph_version}`;
+		if (chain_rank_cache?.key === key) return chain_rank_cache.ranks;
+
+		const ranks = compute_chain_ranks(plugin.graph, fields.next, fields.prev);
+		chain_rank_cache = { key, ranks };
+		return ranks;
+	});
+
 	const owned_stringify = useOwned(() =>
 		to_node_stringify_options(plugin.settings, settings.show_node_options),
 	);
@@ -165,6 +190,8 @@
 				cls="clickable-icon nav-action-button"
 				exclude_fields={["field", "neighbour-field:"]}
 				bind:edge_sort_id={settings.edge_sort_id}
+				chain_first={settings.chain_first}
+				on_chain_toggle={(value) => (settings.chain_first = value)}
 			/>
 
 			<ChevronCollapseButton
@@ -214,8 +241,18 @@
 						plugin.graph,
 						sort,
 					)}
+					{@const chain_ordered_edges = chain_ranks
+						? order_by_chain(
+								all_edges ?? [],
+								(edge) =>
+									chain_ranks!.get(
+										edge.target_path(plugin.graph),
+									),
+								settings.edge_sort_id.order === -1,
+							)
+						: all_edges}
 					{@const edges = matcher
-						? all_edges?.filter(
+						? chain_ordered_edges?.filter(
 								(edge) =>
 									matcher!(
 										edge.stringify_target(
@@ -224,7 +261,7 @@
 										),
 									) !== null,
 							)
-						: all_edges}
+						: chain_ordered_edges}
 
 					{#if edges?.length}
 						<MatrixEdgeField

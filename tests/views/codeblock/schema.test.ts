@@ -24,6 +24,7 @@ describe("happy", () => {
 			collapse: false,
 			depth: [0, 5],
 			"merge-fields": true,
+			"chain-first": false,
 			sort: {
 				field: "basename",
 				order: 1,
@@ -41,6 +42,7 @@ describe("happy", () => {
 			collapse: false,
 			depth: [0, 5],
 			"merge-fields": true,
+			"chain-first": false,
 			sort: {
 				field: "basename",
 				order: 1,
@@ -57,6 +59,7 @@ describe("happy", () => {
 			collapse: true,
 			from: "#tag",
 			sort: "basename asc",
+			"chain-first": true,
 			"merge-fields": true,
 			fields: ["up", "down"],
 			"start-note": "note.md",
