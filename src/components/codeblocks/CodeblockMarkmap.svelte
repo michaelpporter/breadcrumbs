@@ -147,6 +147,8 @@
 					...plugin.settings.commands.list_index.default_options,
 					show_node_options,
 					show_attributes: options["show-attributes"] ?? [],
+					chain_first: options["chain-first"],
+					chain_reverse: options.sort.order === -1,
 				},
 				plugin.app,
 			);

@@ -1,5 +1,7 @@
 import type { App } from "obsidian";
 import type { EdgeSortId } from "src/const/graph";
+import { order_by_chain } from "src/graph/chain_order";
+import { compute_chain_ranks_for_settings } from "src/graph/chain_rank";
 import { with_traversal } from "src/graph/traversal";
 import type { EdgeAttribute } from "src/graph/utils";
 import { to_node_stringify_options } from "src/graph/utils";
@@ -30,6 +32,8 @@ export interface ListIndexOptions {
 	field_group_labels: string[];
 	show_attributes: EdgeAttribute[];
 	show_node_options: ShowNodeOptions;
+	/** Prefer prevs/nexts chain order over the field sort. */
+	chain_first?: boolean;
 }
 
 export const LIST_INDEX_DEFAULT_OPTIONS: ListIndexOptions = {
@@ -47,17 +51,23 @@ export const LIST_INDEX_DEFAULT_OPTIONS: ListIndexOptions = {
 		alias: true,
 		folder: false,
 	},
+	chain_first: false,
 };
 
 // TODO(Rust): This should probably be moved to the Rust side
+type ListIndexRenderOptions = Pick<
+	ListIndexOptions,
+	"link_kind" | "indent" | "show_node_options" | "show_attributes" | "chain_first"
+> & {
+	/** Reverse the chain rank order (descending). */
+	chain_reverse?: boolean;
+};
+
 export function edge_tree_to_list_index(
 	graph: NoteGraph,
 	tree: FlatTraversalResult | undefined,
 	plugin_settings: BreadcrumbsSettings | undefined,
-	options: Pick<
-		ListIndexOptions,
-		"link_kind" | "indent" | "show_node_options" | "show_attributes"
-	>,
+	options: ListIndexRenderOptions,
 	app?: App,
 ): string {
 	if (!tree) {
@@ -70,6 +80,12 @@ export function edge_tree_to_list_index(
 		(node_index) => all_traversal_data[node_index],
 	);
 
+	// Optional chain priority: notes on a prevs/nexts chain come first.
+	const chain_ranks =
+		options.chain_first && plugin_settings
+			? compute_chain_ranks_for_settings(graph, plugin_settings)
+			: null;
+
 	// Create NodeStringifyOptions once for the entire traversal instead of per edge.
 	const stringify_options = to_node_stringify_options(
 		plugin_settings,
@@ -81,6 +97,8 @@ export function edge_tree_to_list_index(
 		current_nodes,
 		stringify_options,
 		options,
+		chain_ranks,
+		options.chain_reverse ?? false,
 		app,
 	);
 	stringify_options.free();
@@ -92,16 +110,23 @@ function edge_tree_to_list_index_inner(
 	all_traversal_data: FlatTraversalData[],
 	current_nodes: FlatTraversalData[],
 	stringify_options: NodeStringifyOptions,
-	options: Pick<
-		ListIndexOptions,
-		"link_kind" | "indent" | "show_node_options" | "show_attributes"
-	>,
+	options: ListIndexRenderOptions,
+	chain_ranks: Map<string, number> | null,
+	chain_reverse: boolean,
 	app?: App,
 ): string {
 	let index = "";
 	const real_indent = options.indent.replace(/\\t/g, "\t");
 
-	current_nodes.forEach((datum) => {
+	const ordered_nodes = chain_ranks
+		? order_by_chain(
+				current_nodes,
+				(datum) => chain_ranks.get(datum.edge.target_path(graph)),
+				chain_reverse,
+			)
+		: current_nodes;
+
+	ordered_nodes.forEach((datum) => {
 		const { edge, children, depth } = datum;
 
 		// self_is_sibling adds a note→itself edge for the views; following it here
@@ -132,6 +157,8 @@ function edge_tree_to_list_index_inner(
 			new_children,
 			stringify_options,
 			options,
+			chain_ranks,
+			chain_reverse,
 			app,
 		);
 	});
@@ -170,7 +197,10 @@ export function build_list_index(
 				graph,
 				traversal_result,
 				plugin_settings,
-				options,
+				{
+					...options,
+					chain_reverse: options.edge_sort_id.order === -1,
+				},
 				app,
 			);
 		},

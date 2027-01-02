@@ -66,6 +66,19 @@ export const _add_settings_matrix = (
 		},
 	});
 
+	new_setting(containerEl, {
+		name: "Prefer prevs/nexts order",
+		desc: "Among edges of the same field, target notes on a chain built from the prevs/nexts groups come first in chain order; notes not on a chain keep the field sort above.",
+		toggle: {
+			value: plugin.settings.views.side.matrix.chain_first,
+			cb: async (value) => {
+				plugin.settings.views.side.matrix.chain_first = value;
+
+				await plugin.commitSettings("views");
+			},
+		},
+	});
+
 	mount(ShowAttributesSettingItem, {
 		target: containerEl,
 		props: {

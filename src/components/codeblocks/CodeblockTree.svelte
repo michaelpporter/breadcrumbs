@@ -12,6 +12,10 @@
 	} from "wasm/pkg/breadcrumbs_graph_wasm";
 	import { traverse } from "src/graph/traversal";
 	import {
+		chain_rank_by_index,
+		compute_chain_ranks_for_settings,
+	} from "src/graph/chain_rank";
+	import {
 		resolve_codeblock_source,
 		validate_codeblock_entry,
 	} from "src/codeblocks/resolve_codeblock_source";
@@ -105,6 +109,27 @@
 
 	// Free final FlatTraversalResult when component unmounts.
 	onDestroy(() => data?.free());
+
+	// Optional: siblings on a prevs/nexts chain come first (field sort stays fallback).
+	let chain_rank_cache:
+		| { data: FlatTraversalResult; by_index: Map<number, number> }
+		| undefined;
+
+	let chain_rank_by_index_map = $derived.by(() => {
+		const current = data;
+		if (!options["chain-first"] || !current) return null;
+		if (chain_rank_cache && chain_rank_cache.data === current) {
+			return chain_rank_cache.by_index;
+		}
+
+		const ranks = compute_chain_ranks_for_settings(
+			plugin.graph,
+			plugin.settings,
+		);
+		const by_index = chain_rank_by_index(plugin.graph, current, ranks);
+		chain_rank_cache = { data: current, by_index };
+		return by_index;
+	});
 </script>
 
 <div class="BC-codeblock-tree">
@@ -131,6 +156,8 @@
 									.default_options,
 								show_attributes:
 									options["show-attributes"] ?? [],
+								chain_first: options["chain-first"],
+								chain_reverse: options.sort.order === -1,
 							},
 							plugin.app,
 						)}
@@ -146,6 +173,8 @@
 					items={data.entry_nodes}
 					open_signal={!options.collapse}
 					show_attributes={options["show-attributes"]}
+					rank_by_index={chain_rank_by_index_map}
+					rank_reverse={options.sort.order === -1}
 				/>
 			</div>
 		</div>

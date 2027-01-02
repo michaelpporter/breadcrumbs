@@ -8,12 +8,17 @@
 		edge_sort_id: EdgeSortId;
 		exclude_fields?: EdgeSortId["field"][];
 		cls?: string;
+		/** Opt-in chain ordering; only passed by views that support it. */
+		chain_first?: boolean;
+		on_chain_toggle?: (value: boolean) => void;
 	}
 
 	let {
 		edge_sort_id = $bindable(),
 		exclude_fields = [],
 		cls = "",
+		chain_first = false,
+		on_chain_toggle = undefined,
 	}: Props = $props();
 </script>
 
@@ -25,6 +30,8 @@
 			exclude_fields,
 			value: edge_sort_id,
 			cb: (value) => (edge_sort_id = value),
+			chain_first,
+			on_chain_toggle,
 		}).showAtMouseEvent(e);
 	}}
 >

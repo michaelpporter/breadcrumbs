@@ -18,6 +18,7 @@
 	import ShowAttributesSelectorMenu from "../selector/ShowAttributesSelectorMenu.svelte";
 	import { FlatTraversalResult } from "wasm/pkg/breadcrumbs_graph_wasm";
 	import { sort_traversal, traverse } from "src/graph/traversal";
+	import { compute_chain_ranks, resolve_chain_fields } from "src/graph/chain_rank";
 	import { useOwned } from "src/stores/use_owned.svelte";
 	import { read_open_rows, type OpenRows } from "src/utils/open_rows";
 	import { flushSync, untrack } from "svelte";
@@ -163,6 +164,53 @@
 		};
 	});
 
+	// Optional: order siblings that sit on a prevs/nexts chain by chain rank.
+	// The field sort above still runs and stays the fallback for unranked notes.
+	let chain_rank_cache:
+		| {
+				tree: FlatTraversalResult;
+				key: string;
+				by_index: Map<number, number>;
+		  }
+		| undefined;
+
+	let chain_rank_by_index = $derived.by(() => {
+		const current = sorted_tree.tree;
+		if (!settings.chain_first || !current) return null;
+		void graph_version;
+
+		const prev_next = plugin.settings.views.page.prev_next;
+		const fields = resolve_chain_fields(
+			plugin.settings.edge_field_groups,
+			prev_next.field_group_labels,
+		);
+		if (!fields.next.length && !fields.prev.length) return null;
+
+		const key = `${fields.prev.join("\u0000")}|${fields.next.join("\u0000")}`;
+		if (
+			chain_rank_cache &&
+			chain_rank_cache.tree === current &&
+			chain_rank_cache.key === key
+		) {
+			return chain_rank_cache.by_index;
+		}
+
+		const ranks = compute_chain_ranks(
+			plugin.graph,
+			fields.next,
+			fields.prev,
+		);
+		const by_index = new Map<number, number>();
+		current.data.forEach((datum, index) => {
+			const target = datum.edge.target_path(plugin.graph);
+			const rank = ranks.get(target);
+			if (rank !== undefined) by_index.set(index, rank);
+		});
+
+		chain_rank_cache = { tree: current, key, by_index };
+		return by_index;
+	});
+
 	const owned_stringify = useOwned(() =>
 		to_node_stringify_options(plugin.settings, settings.show_node_options),
 	);
@@ -240,6 +288,8 @@
 				cls="clickable-icon nav-action-button"
 				exclude_fields={[]}
 				bind:edge_sort_id={settings.edge_sort_id}
+				chain_first={settings.chain_first}
+				on_chain_toggle={(value) => (settings.chain_first = value)}
 			/>
 
 			<ShowAttributesSelectorMenu
@@ -342,6 +392,8 @@
 									{node_stringify_options}
 									{visible_indices}
 									{restore_open}
+									rank_by_index={chain_rank_by_index}
+									rank_reverse={sort_spec.order === -1}
 									show_attributes={settings.show_attributes}
 									data={sorted_tree.tree}
 									items={sorted_tree.tree.entry_nodes}
@@ -358,6 +410,8 @@
 						{node_stringify_options}
 						{visible_indices}
 						{restore_open}
+						rank_by_index={chain_rank_by_index}
+						rank_reverse={sort_spec.order === -1}
 						show_attributes={settings.show_attributes}
 						data={sorted_tree.tree}
 						items={sorted_tree.tree.entry_nodes}

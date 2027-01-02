@@ -8,10 +8,15 @@ export const EdgeSortIdMenu = ({
 	cb,
 	value,
 	exclude_fields,
+	chain_first,
+	on_chain_toggle,
 }: {
 	value: EdgeSortId;
 	cb: (_: EdgeSortId) => void;
 	exclude_fields?: EdgeSortId["field"][];
+	/** Show the opt-in "prefer prevs/nexts order" item (tree & matrix views). */
+	on_chain_toggle?: (value: boolean) => void;
+	chain_first?: boolean;
 }) => {
 	const menu = new Menu();
 
@@ -28,6 +33,16 @@ export const EdgeSortIdMenu = ({
 	});
 
 	menu.addSeparator();
+
+	if (on_chain_toggle) {
+		menu.addItem((item) =>
+			item
+				.setTitle("Prefer prevs/nexts order")
+				.setChecked(!!chain_first)
+				.onClick(() => on_chain_toggle(!chain_first)),
+		);
+		menu.addSeparator();
+	}
 
 	SIMPLE_EDGE_SORT_FIELDS.filter((f) => !exclude_fields?.includes(f)).forEach(
 		(field) => {

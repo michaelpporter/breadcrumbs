@@ -219,3 +219,104 @@ describe("build", () => {
 		});
 	});
 });
+
+describe("chain first", () => {
+	const settings = {
+		edge_field_groups: [
+			{ label: "downs", fields: ["down"] },
+			{ label: "nexts", fields: ["next"] },
+			{ label: "prevs", fields: ["prev"] },
+		],
+		views: {
+			page: {
+				prev_next: {
+					field_group_labels: { prev: ["prevs"], next: ["nexts"] },
+				},
+			},
+		},
+		explicit_edge_sources: {},
+	} as unknown as Parameters<typeof build_list_index>[2];
+
+	function make_graph() {
+		const graph = create_graph();
+		graph.build_graph(
+			[
+				new GCNodeData("index.md", [], true, false, false),
+				new GCNodeData("a.md", [], true, false, false),
+				new GCNodeData("b.md", [], true, false, false),
+				new GCNodeData("c.md", [], true, false, false),
+				new GCNodeData("d.md", [], true, false, false),
+			],
+			[
+				new GCEdgeData("index.md", "a.md", "down", ""),
+				new GCEdgeData("index.md", "b.md", "down", ""),
+				new GCEdgeData("index.md", "c.md", "down", ""),
+				new GCEdgeData("index.md", "d.md", "down", ""),
+				// chain: c -> b -> a (d is not on a chain)
+				new GCEdgeData("c.md", "b.md", "next", ""),
+				new GCEdgeData("b.md", "a.md", "next", ""),
+			],
+			[],
+		);
+		return graph;
+	}
+
+	const base_options = {
+		indent: " ",
+		fields: ["down"],
+		show_attributes: [],
+		field_group_labels: ["downs"],
+		link_kind: "none" as const,
+		edge_sort_id: { order: 1 as const, field: "basename" as const },
+		show_node_options: { ext: false, alias: false, folder: false },
+	};
+
+	test("chain notes come first, unranked notes keep field order", () => {
+		const graph = make_graph();
+
+		const list = build_list_index(graph, "index.md", settings, {
+			...base_options,
+			chain_first: true,
+		});
+
+		expect(list.trimEnd().split("\n")).toEqual([
+			"- c",
+			"- b",
+			"- a",
+			"- d",
+		]);
+	});
+
+	test("without chain_first the field sort is unchanged", () => {
+		const graph = make_graph();
+
+		const list = build_list_index(graph, "index.md", settings, {
+			...base_options,
+		});
+
+		expect(list.trimEnd().split("\n")).toEqual([
+			"- a",
+			"- b",
+			"- c",
+			"- d",
+		]);
+	});
+
+	test("descending order reverses the chain part", () => {
+		const graph = make_graph();
+
+		const list = build_list_index(graph, "index.md", settings, {
+			...base_options,
+			chain_first: true,
+			edge_sort_id: { order: -1, field: "basename" },
+		});
+
+		// Without chain_first this would be d, c, b, a; chain part reverses to a, b, c
+		expect(list.trimEnd().split("\n")).toEqual([
+			"- a",
+			"- b",
+			"- c",
+			"- d",
+		]);
+	});
+});
