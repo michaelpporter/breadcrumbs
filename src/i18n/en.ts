@@ -487,6 +487,8 @@ export const en = {
 	"components.mermaid.view_image": "View Image on mermaid.ink",
 	"components.mermaid.live_edit": "Live Edit on mermaid.live",
 	"components.simple_input.submit": "Submit",
+	"components.codeblocks.no_paths": "No paths found",
+	"components.codeblocks.no_paths_fields": "No paths found for field(s): {fields}.",
 
 	// ------------------------------------------------------------- codeblocks
 	"codeblock.error.yaml":

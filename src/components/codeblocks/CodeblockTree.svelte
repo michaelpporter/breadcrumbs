@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ICodeblock } from "src/codeblocks/schema";
 	import { edge_tree_to_list_index } from "src/commands/list_index";
+	import { t } from "src/i18n";
 	import type { BreadcrumbsError } from "src/interfaces/graph";
 	import { log } from "src/logger";
 	import type BreadcrumbsPlugin from "src/main";
@@ -153,9 +154,11 @@
 		<p class="search-empty-state">{error}</p>
 	{:else}
 		<p class="search-empty-state">
-			No paths found{options.fields?.length
-				? ` for field(s): ${options.fields.join(", ")}`
-				: ""}.
+			{options.fields?.length
+				? t("components.codeblocks.no_paths_fields", {
+						fields: options.fields.join(", "),
+					})
+				: t("components.codeblocks.no_paths")}
 		</p>
 	{/if}
 </div>

@@ -462,6 +462,8 @@ export const zh: Record<MessageKey, string> = {
 	"components.mermaid.view_image": "在 mermaid.ink 上查看图片",
 	"components.mermaid.live_edit": "在 mermaid.live 上实时编辑",
 	"components.simple_input.submit": "提交",
+	"components.codeblocks.no_paths": "未找到路径",
+	"components.codeblocks.no_paths_fields": "未找到路径（字段：{fields}）。",
 
 	// ------------------------------------------------------------- codeblocks
 	"codeblock.error.yaml":

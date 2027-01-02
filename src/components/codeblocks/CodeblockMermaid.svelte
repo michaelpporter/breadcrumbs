@@ -204,9 +204,11 @@
 		<p class="search-empty-state">{error}</p>
 	{:else}
 		<p class="search-empty-state">
-			No paths found{options.fields?.length
-				? ` for field(s): ${options.fields.join(", ")}`
-				: ""}.
+			{options.fields?.length
+				? t("components.codeblocks.no_paths_fields", {
+						fields: options.fields.join(", "),
+					})
+				: t("components.codeblocks.no_paths")}
 		</p>
 	{/if}
 </div>
